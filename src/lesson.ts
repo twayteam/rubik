@@ -38,12 +38,12 @@ export const HOME: V = [1, -1, 1];
 export const setup = (n: number): Move[] => invertAll(times(n));
 const corner = (n: number) => kase(times(n), again(n, 4), { nest: HOME });
 const right = kase(RIGHT, [4, 4], { nest: [1, 0, 1] }), left = kase(LEFT, [4, 4], { nest: [-1, 0, 1] });
-const line = kase(CROSS, [1, 4, 1]), ell = kase(times(2, CROSS), [1, 4, 1, 1, 4, 1]);
+const line = kase(CROSS, [1, 4, 1], { hello: 'Biến vạch vàng thành dấu cộng vàng. ' }), ell = kase(times(2, CROSS), [1, 4, 1, 1, 4, 1]);
 const dot = kase([...CROSS, ...parse('U2'), ...CROSS, ...CROSS], [1, 4, 1, 2, 1, 4, 1, 1, 4, 1]);
-const two = kase(EDGES, [4, 5]), three = kase(CORNERS, [4, 4]);
-const spin = (a: number, b: number) => kase([...times(a, SPIN), ...parse('U'), ...times(b, SPIN), ...parse("U'")], [...again(a, 4), 1, ...again(b, 4), 1], { notes: { [a * 4]: 'Góc này xong. ', [a * 4 + 1]: 'Góc tiếp theo. ' } });
+const two = kase(EDGES, [4, 5], { hello: 'Đổi chỗ các cạnh vàng cho khớp màu mặt bên. ' }), three = kase(CORNERS, [4, 4], { hello: 'Đổi chỗ các góc vàng. Góc phía trước bên phải đứng yên. ' });
+const spin = (a: number, b: number) => kase([...times(a, SPIN), ...parse('U'), ...times(b, SPIN), ...parse("U'")], [...again(a, 4), 1, ...again(b, 4), 1], { hello: 'Xoay từng góc cho vàng lên trên. Khối sẽ rối một lúc rồi tự về. ', notes: { [a * 4]: 'Góc này xong. ', [a * 4 + 1]: 'Góc tiếp theo. ' } });
 const DOWN4 = parse('F2 y F2 y F2 y F2');
-const petals = kase([...parse("R L' F2")], [1, 1, 2]); petals.setup = invertAll([...petals.moves, ...DOWN4]);
+const petals = kase([...parse("R L' F2")], [1, 1, 2], { hello: 'Xếp cạnh trắng quanh tâm vàng thành bông hoa. ' }); petals.setup = invertAll([...petals.moves, ...DOWN4]);
 const land = kase([...parse('U'), ...DOWN4], [1, 2, 1, 2, 1, 2, 1, 2], { hello: 'Giờ đưa từng cánh xuống mặt trắng. ' });
 export const bloom = kase([...parse('R U'), ...DOWN4], [1, 1, 2, 1, 2, 1, 2, 1, 2], { notes: { 1: 'Đủ 4 cánh hoa rồi. ', 2: 'Màu cạnh trùng với tâm. ' } });
 
@@ -68,18 +68,18 @@ export const LESSONS: Record<number, Lesson> = {
     ], realWon: 'Khối thật của bạn đã có dấu cộng trắng!',
   },
   2: {
-    goal: 'cả tầng trắng xong: 4 góc trắng ở mặt dưới, màu hai bên khớp với tâm.',
+    goal: 'cả tầng trắng xong, gồm 4 góc trắng ở mặt dưới, màu hai bên khớp với tâm.',
     watch: 'Góc trắng cần xuống ô viền tím.', won: 'Góc trắng vào chỗ rồi. Chỉ cần 4 bước.',
-    follow: [corner(1), corner(3)], between: 'Đúng rồi! Giờ thử góc khó hơn: làm 4 bước đó 3 lần.', followed: 'Xong! 4 bước, lặp lại 3 lần.',
+    follow: [{ ...corner(1), hello: 'Đưa góc trắng xuống ô viền tím. ' }, corner(3)], between: 'Đúng rồi! Giờ thử góc khó hơn: làm 4 bước đó 3 lần.', followed: 'Xong! 4 bước, lặp lại 3 lần.',
     solo: 'Đưa góc trắng xuống ô viền tím nhé.', tries: [() => corner(1), () => corner(3)], soloWon: 'Bạn tự đưa góc trắng vào chỗ rồi!', keys: keysOf(FOUR),
     real: [{ prep: 'Cầm khối thật lên. Mặt trắng ở dưới.', note: 'Khối cần có sẵn dấu cộng trắng. Xoay lớp trên để góc trắng nằm ngay trên chỗ của nó, ở phía trước bên phải.', ask: 'Góc của bạn giống hình nào?', done: 'Đủ 4 góc trắng', picks: [
       pick('right', 'Trắng ở bên phải', corner(1)), pick('top', 'Trắng ở trên', corner(3)), pick('front', 'Trắng ở phía trước', corner(5)), pick('stuck', 'Trắng kẹt ở dưới', corner(1), { setup: setup(2) })] }],
     realWon: 'Bạn xếp xong cả tầng trắng trên khối thật!',
   },
   3: {
-    goal: 'hai tầng dưới xong, mặt trên chỉ còn các mảnh vàng.',
+    goal: 'hai tầng dưới xong. Chỉ còn tầng trên.',
     watch: 'Cạnh ở trên cần xuống ô viền tím.', won: 'Cạnh vào chỗ rồi. 4 bước, rồi thêm 4 bước.',
-    follow: [right, { ...left, hello: 'Lần này sang bên trái. ' }], between: 'Đúng rồi! Giờ đưa cạnh sang bên trái.', followed: 'Giỏi quá! Hai bên làm giống nhau, chỉ đổi chiều.',
+    follow: [{ ...right, hello: 'Đưa cạnh ở trên xuống ô viền tím. ' }, { ...left, hello: 'Lần này sang bên trái. ' }], between: 'Đúng rồi! Giờ đưa cạnh sang bên trái.', followed: 'Giỏi quá! Hai bên làm giống nhau, chỉ đổi chiều.',
     solo: 'Đưa cạnh xuống ô viền tím nhé.', tries: [() => right, () => left], soloWon: 'Bạn tự đưa cạnh vào tầng giữa rồi!', keys: [],
     real: [{ prep: 'Mặt trắng ở dưới. Tìm một cạnh ở trên không có màu vàng.', note: 'Xoay mặt trên để màu phía trước của cạnh trùng với tâm phía trước.', ask: 'Cạnh cần đi về bên nào?', done: 'Đủ 4 cạnh giữa', picks: [
       pick('phai', 'Sang phải', right), pick('trai', 'Sang trái', left), pick('ket', 'Cạnh kẹt sai ở bên phải', right, { setup: invertAll([...RIGHT, ...parse('U2'), ...LEFT]) })] }],

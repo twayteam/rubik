@@ -148,14 +148,14 @@ const only = (n: number): Focus => ({ quiet: (c) => kind(c) !== n });
 function more(t: string, f: () => void) { const b = $('more'); b.hidden = false; b.setAttribute('aria-label', tr(t)); b.title = tr(t); b.onclick = f; }
 function meet(i = 0) {
   document.body.classList.remove('intro');
-  const T = ['6 ô ở giữa là tâm. Tâm không bao giờ đổi chỗ.', 'Mảnh có 2 màu là cạnh. Có 12 cạnh.', 'Mảnh có 3 màu là góc. Có 8 góc.'];
+  const T = ['6 ô ở giữa là tâm. Tâm không bao giờ đổi chỗ, nên màu tâm là màu của cả mặt.', 'Mảnh có 2 màu là cạnh. Có 12 cạnh.', 'Mảnh có 3 màu là góc. Có 8 góc.'];
   clear(); document.body.classList.add('intro'); view.load([], only(i + 1)); view.aim([[0, 0, 1.5], [1.5, 0, 1.5], [1.5, 1.5, 1.5]][i] as [number, number, number]); tell(T[i]);
   if (i < 2) return more('Tiếp', () => meet(i + 1));
   win(0); more('Đến lượt bạn', () => open(0, 1));
 }
 function turns() {
   clear(); view.load([]); view.canDrag = true;
-  steps({ moves: TURNS, groups: [2, 2, 2, 2], setup: [] }, () => { win(1); tell('Bạn xoay được 4 mặt rồi!'); acts([{ t: 'Làm lại', f: () => open(0, 1) }, onward()]); });
+  steps({ moves: TURNS, groups: [2, 2, 2, 2], setup: [], hello: 'Vuốt theo mũi tên trên khối để xoay. ' }, () => { win(1); tell('Bạn xoay được 4 mặt rồi!'); acts([{ t: 'Làm lại', f: () => open(0, 1) }, onward()]); });
 }
 // ---- Chặng 2..8: làm theo từng bước trên khối ----
 const lesson = () => LESSONS[cur];
@@ -180,7 +180,7 @@ function steps(c: Case, end: () => void) {
   const all = c.moves; let i = 0;
   const show = () => { beads(i, c.groups); view.point(all[i]); one(all[i]); tell((i ? '' : c.hello ?? '') + (c.notes?.[i] ?? '') + say(all[i])); };
   view.canDrag = true;
-  view.allow = (m) => { const ok = same(m, all[i]); if (!ok) { view.shake(); tell('Gần đúng rồi. ' + say(all[i])); } return ok; };
+  view.allow = (m) => { const ok = same(m, all[i]); if (!ok) { view.shake(); tell('Chưa đúng, thử lại nhé. ' + say(all[i])); } return ok; };
   view.onMove = () => {
     if (++i < all.length) return show();
     beads(i, c.groups); view.point(null); view.canDrag = false; view.allow = () => false; view.hideNest(); pad([]); end();

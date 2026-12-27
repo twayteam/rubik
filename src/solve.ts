@@ -118,11 +118,21 @@ export function progress(k: Cube): number {
 export class Guide {
   best = 0; private path = new Path([]); private size = 0;
   constructor(private cube: () => Cube) { this.plan(); }
-  private plan() { this.best = progress(this.cube()); const ms = chunk(this.cube()); this.size = ms.length; this.path = new Path(ms); }
-  /** Gọi sau mỗi lượt xoay. Trả true khi vừa xong một đoạn. */
+  /** Lập cả lời giải từ chỗ này đến khi xong, nối các đoạn rồi gộp, để không đoạn nào kết thúc bằng nước mà đoạn sau xoay ngược lại. */
+  private plan() {
+    this.best = progress(this.cube());
+    let all: Move[] = [], k = this.cube();
+    for (let i = 0; i < 80 && !k.solved(); i++) {
+      const more = chunk(k); if (!more.length) break;
+      all = tidy([...all, ...more]); k = run(this.cube(), all);
+    }
+    this.path = new Path(all); this.size = all.length;
+  }
+  /** Gọi sau mỗi lượt xoay. Trả true khi vừa tiến thêm một phần. */
   did(m: Move): boolean {
-    const had = this.path.rest.length; this.path.did(m); const p = progress(this.cube()), n = this.path.rest.length;
-    // đi đúng gợi ý thì giữ nguyên đường; chỉ tính lại khi có tiến bộ, khi hết đoạn, hoặc khi bé xoay hướng khác
+    const had = len(this.path.rest); this.path.did(m); const p = progress(this.cube()), n = len(this.path.rest);
+    // đi đúng gợi ý thì giữ nguyên đường, chỉ ghi nhận tiến bộ; lạc hướng hoặc hết đường thì lập lại
+    if (n < had && n > 0) { const up = p > this.best; if (up) this.best = p; return up; }
     const strayed = n > had && p === this.best, lost = n > this.size + 12 && this.best < 70;
     if (p <= this.best && n && !strayed && !lost) return false;
     const up = p > this.best; this.plan(); return up;

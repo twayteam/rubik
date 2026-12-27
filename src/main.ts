@@ -103,6 +103,10 @@ function pad(keys: string[]) {
 // làm theo: chỉ hiện một nút, đúng bước đang cần
 const one = (m: Move) => { pad([key(m)]); $('pad').querySelector('button')!.className = 'now'; };
 async function press(m: Move) { if (view.busy || !view.allow(m)) return; if (await view.turn(m, 1200)) view.onMove(m); }
+/** Xoay cả khối không vuốt được bằng tay (vuốt chỉ xoay một lớp), nên máy làm giúp sau một nhịp để bé kịp nhìn. */
+const helps = (m: Move) => m.layer === 2;
+const HELP = ' Mình làm giúp bạn.';
+async function helpTurn(m: Move, still: () => boolean) { const me = run; await new Promise((r) => setTimeout(r, 1400)); if (me !== run || !still() || view.busy) return; await press(m); }
 function beads(done: number, groups: number[]) {
   let h = '', i = 0; const total = groups.reduce((a, b) => a + b, 0);
   for (const g of groups) { h += '<li>'; for (let j = 0; j < g; j++, i++) h += `<i class="${i < done ? 'done' : i === done ? 'now' : ''}"></i>`; h += '</li>'; }
@@ -186,7 +190,7 @@ function showResult(n: number) {
 /** Dẫn từng bước bằng mũi tên, khối đã được đặt sẵn. */
 function steps(c: Case, end: () => void) {
   const all = c.moves; let i = 0;
-  const show = () => { beads(i, c.groups); view.point(all[i]); one(all[i]); tell((i ? '' : c.hello ?? '') + (c.notes?.[i] ?? '') + say(all[i])); };
+  const show = () => { beads(i, c.groups); view.point(all[i]); one(all[i]); tell((i ? '' : c.hello ?? '') + (c.notes?.[i] ?? '') + say(all[i]) + (helps(all[i]) ? '.' + HELP : '')); if (helps(all[i])) { const at = i; void helpTurn(all[i], () => i === at); } };
   view.canDrag = true;
   view.allow = (m) => { const ok = same(m, all[i]); if (!ok) { view.shake(); tell('Chưa đúng, thử lại nhé. ' + say(all[i])); } return ok; };
   view.onMove = () => {
@@ -198,7 +202,7 @@ function steps(c: Case, end: () => void) {
 function follow(n = 0) {
   const L = lesson(), c = L.follow[n]; clear(); put(c); showResult(n);
   steps(c, () => {
-    if (n + 1 < L.follow.length) { view.celebrate(); tell(L.between); return acts([{ t: 'Làm tiếp', go: true, f: () => follow(n + 1) }]); }
+    if (n + 1 < L.follow.length) { view.celebrate(); tell(L.between); return more('Làm tiếp', () => follow(n + 1)); }
     win(1); tell(L.followed); acts([{ t: 'Làm lại', f: () => follow() }, onward()]);
   });
 }
@@ -210,7 +214,7 @@ async function free(shuffle = false) {
   const me = run, undo: Move[] = []; let mixed = false, guide = new Guide(() => view.cube), leading = false;
   const stage = () => Math.min(8, Math.floor(guide.best / 10) + 1);
   const bar = () => { $('acts').firstElementChild?.classList.toggle('go', !mixed); $('acts').children[1]?.classList.toggle('go', mixed); $('extra').innerHTML = mixed ? `<p class="note">Chặng ${stage()} trong 8: ${STAGES[stage() - 1].name}</p><div class="bar">${STAGES.map((_, i) => `<i class="${i + 1 < stage() ? 'done' : i + 1 === stage() ? 'now' : ''}"></i>`).join('')}</div>` : ''; };
-  const hint = () => { const m = guide.next(); if (!m) { leading = false; pad([]); return tell('Khối đang xong rồi. Bấm Trộn để chơi nhé.'); } leading = true; view.point(m); one(m); tell(say(m)); };
+  const hint = () => { const m = guide.next(); if (!m) { leading = false; pad([]); return tell('Khối đang xong rồi. Bấm Trộn để chơi nhé.'); } leading = true; view.point(m); one(m); tell(say(m) + (helps(m) ? '.' + HELP : '')); if (helps(m)) void helpTurn(m, () => { const w = guide.next(); return !!w && same(w, m); }); };
   const after = (m: Move) => {
     const want = guide.next(), was = stage(), end = guide.did(m); view.point(null); pad([]);
     if (mixed && view.cube.solved()) { mixed = leading = false; bar(); view.celebrate(); return tell('Bạn giải xong cả khối rồi!'); }

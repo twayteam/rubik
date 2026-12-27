@@ -1,3 +1,4 @@
+import { lang, setLang, tr, watchText, localize } from './i18n';
 import { isCentre, parse, same, type Cubie, type Move } from './cube';
 import { LESSONS, STAGES, bloom, info, key, keysOf, reached, say, type Case } from './lesson';
 import { Guide } from './solve';
@@ -19,7 +20,7 @@ const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ all: save
 // ---- giọng đọc: chỉ hiện nút khi máy có giọng tiếng Việt ----
 let voice: SpeechSynthesisVoice | undefined;
 const synth = 'speechSynthesis' in window ? speechSynthesis : undefined;
-const findVoice = () => { voice = synth?.getVoices().find((v) => /^vi/i.test(v.lang)); $('voice').hidden = !voice; };
+const findVoice = () => { voice = synth?.getVoices().find((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang)); $('voice').hidden = !voice; };
 findVoice(); synth?.addEventListener?.('voiceschanged', findVoice);
 const keep: SpeechSynthesisUtterance[] = []; // giữ tham chiếu để trình duyệt không bỏ giữa chừng
 function speak(text: string) {
@@ -30,7 +31,7 @@ function speak(text: string) {
     const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; keep.push(u); synth.speak(u);
   }
 }
-function tell(text: string) { $('say').textContent = text; speak(text); }
+function tell(text: string) { const t = tr(text); $('say').textContent = t; speak(t); }
 $('voice').onclick = () => speak($('say').textContent ?? '');
 
 // ---- hình nhỏ ----
@@ -291,5 +292,12 @@ $('tab-map').onclick = $('where').onclick = drawMap; $('tab-free').onclick = () 
 const box = $<HTMLInputElement>('signs-on'); box.checked = saved.signs;
 box.onchange = () => { saved.signs = box.checked; save(); view.showSigns(box.checked); };
 const LOOK: Look = { action: '#7a35f0', edge: '#ffffff', ink: '#2c1470', quiet: '#aab0cd', body: '#23263d' };
-try { view = new CubeView($('stage'), LOOK); view.showSigns(saved.signs); drawMap(); }
+const L = $('lang');
+const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); };
+L.onclick = () => {
+  setLang(lang === 'vi' ? 'en' : 'vi'); synth?.cancel(); paintLang();
+  if (mode === 'lesson') open(cur, step); else if (mode === 'free') void free(false); else drawMap();
+  localize();
+};
+try { paintLang(); watchText(); view = new CubeView($('stage'), LOOK); view.showSigns(saved.signs); drawMap(); }
 catch (e) { console.error(e); $('nogl').hidden = false; $('panel').hidden = true; }

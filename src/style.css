@@ -160,3 +160,6 @@ html #panel{background:transparent}
 @media(min-width:700px) and (orientation:landscape){html #panel{gap:14px;padding:22px 28px 24px}#talk{min-height:0}#say{font-size:clamp(26px,2.3vw,36px)}#flip,#nav button{min-height:50px}}
 #nav{display:flex;gap:10px}#nav button{flex:1}#nav #flip{flex:2}
 #nav button{white-space:nowrap;padding-inline:8px}#nav #flip{flex:1.6}
+header nav{margin-left:auto}
+#lang{min-height:44px;min-width:52px;padding:4px 12px;font-weight:700;font-size:16px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+@media(min-width:700px){#lang{font-size:19px;margin-left:8px}}

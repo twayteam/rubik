@@ -90,6 +90,7 @@ export const EN: Record<string, string> = {
   'Đích đến:': 'Goal:', 'biết tâm, cạnh, góc và xoay được 4 mặt.': 'know centres, edges and corners and turn 4 sides.',
   'Tắt tiếng': 'Mute', 'Bật tiếng': 'Unmute',
   'Xem rõ đích đến': 'See the goal larger', 'Đích đến': 'Goal', 'Đóng': 'Close',
+  'Thu gọn': 'Collapse', 'Mở rộng': 'Expand',
   'Kết quả': 'Result', 'Xem mẫu': 'Watch demo', 'Về thế ban đầu': 'Back to start', 'Xem kết quả': 'See the result', 'Làm tiếp': 'Continue', 'Cần giúp thì bấm Gợi ý nhé.': 'Press Hint if you need help.', 'Làm lần nữa': 'One more time', 'Lùi': 'Undo',
   'Đặt xong rồi': 'Done setting up', 'Xem lại cách đặt': 'See how to set up again', 'Chọn lại hình': 'Pick again', 'Xong lượt này.': 'That round is done.', 'Nhìn lại khối của bạn nhé.': 'Look at your cube again.', 'Tiếp tục': 'Continue',
   'Khối đang xong rồi.': 'The cube is already solved.', 'Bấm Trộn để chơi nhé.': 'Press Shuffle to play.', 'Bạn giải xong cả khối rồi!': 'You solved the whole cube!', 'Tốt lắm!': 'Well done!', 'Bấm Gợi ý khi cần bước tiếp theo.': 'Press Hint when you need the next step.', 'Bấm Gợi ý khi cần giúp nhé.': 'Press Hint when you need help.',

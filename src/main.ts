@@ -313,8 +313,11 @@ $('tab-map').onclick = $('where').onclick = drawMap; $('tab-free').onclick = () 
 const box = $<HTMLInputElement>('signs-on'); box.checked = saved.signs;
 box.onchange = () => { saved.signs = box.checked; save(); view.showSigns(box.checked); };
 const LOOK: Look = { action: '#7a35f0', edge: '#ffffff', ink: '#2c1470', quiet: '#aab0cd', body: '#23263d' };
+const foldBtn = $('fold');
+const paintFold = () => { const f = document.body.hasAttribute('data-folded'); foldBtn.setAttribute('aria-expanded', String(!f)); foldBtn.setAttribute('aria-label', tr(f ? 'Mở rộng' : 'Thu gọn')); };
+foldBtn.onclick = () => { document.body.toggleAttribute('data-folded'); paintFold(); window.dispatchEvent(new Event('resize')); };
 const L = $('lang');
-const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); };
+const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); paintFold(); };
 L.onclick = () => {
   setLang(lang === 'vi' ? 'en' : 'vi'); synth?.cancel(); paintLang();
   if (mode === 'lesson') open(cur, step); else if (mode === 'free') void free(false); else drawMap();

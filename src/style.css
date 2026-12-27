@@ -272,3 +272,57 @@ button#goal{width:100%;text-align:left;min-height:0;box-shadow:none;border:2px d
  html #panel{max-height:none;overflow-y:auto;margin-bottom:10px}
  html #nav{position:sticky;bottom:-10px;background:#fff;padding-top:6px;margin-bottom:-4px}
 }
+/* điện thoại: nút nhỏ lại, khối chiếm nhiều chỗ hơn */
+@media(max-width:699px){
+ html header{padding:6px 10px 2px;row-gap:5px}
+ html #logo{width:30px;height:30px}
+ html h1{font-size:17px}
+ html #lang,html #mute{min-height:32px;min-width:32px;height:32px;padding:0 8px;font-size:12px}
+ html #mute{padding:4px}html #mute svg{width:18px;height:18px}
+ html nav{padding:2px}html nav button{min-height:28px;font-size:13px;padding:0 8px}
+ html main{grid-template-rows:clamp(280px,50svh,600px) minmax(0,1fr)}
+ html #viewbar{bottom:6px;gap:6px}html #viewbar button{min-height:32px;font-size:13px;padding:2px 12px;box-shadow:none;border-width:2px}
+ html #panel{margin:0 8px 8px;padding:10px 12px;gap:7px;border-radius:14px;box-shadow:none}
+ html #where{font-size:13px;padding:0}
+ html #steps button{min-height:34px;font-size:12px;border-radius:10px}html #steps svg{width:15px;height:15px}
+ html #steps{gap:3px}
+ button#goal{padding:4px 8px 4px 4px;gap:8px;border-width:1.5px}#goal img{width:38px;height:38px}#goal p{font-size:12px;line-height:1.25}#goal svg{width:16px;height:16px}
+ html #talk{gap:8px}html #say{font-size:17px;line-height:1.25}
+ html #voice{width:38px;height:38px;padding:8px}
+ html #acts button{min-height:44px;font-size:16px}
+ html #pad button{min-height:46px;font-size:13px}html #pad svg{width:26px;height:26px}
+ html #pad.many button{min-height:56px;font-size:11px}html #pad.many svg{width:24px;height:24px}
+ html #nav button{min-height:34px;font-size:14px;padding:0 6px}
+ html #nav{gap:8px;padding-top:4px}
+ .note,#signs{font-size:14px}
+}
+/* điện thoại: Lộ trình / Chơi tự do nằm cùng hàng với logo và các nút nhỏ */
+@media(max-width:699px){
+ html header{flex-wrap:nowrap;gap:6px;padding:6px 8px 4px;align-items:center}
+ html h1{flex:0 1 auto;margin:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ html nav{order:0;flex:0 0 auto;margin-left:auto;display:flex;box-shadow:none}
+ html nav button{min-height:30px;font-size:12px;padding:0 9px;white-space:nowrap}
+ html #mute{order:0}html #lang{order:0}
+}
+@media(max-width:359px){html h1{display:none}}
+/* thu gọn / mở rộng bảng nội dung */
+#foldrow{display:flex;align-items:center;gap:8px}
+#foldrow #where{flex:1}
+#fold{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink)}
+#fold svg{width:22px;height:22px;transition:transform .2s}
+body[data-folded] #fold svg{transform:rotate(180deg)}
+body[data-folded] #panel>:not(#foldrow){display:none!important}
+body[data-folded] #foldrow{justify-content:space-between}
+@media(max-width:699px),(orientation:portrait){
+ html body[data-folded] main{grid-template-rows:minmax(0,1fr) auto}
+ html #fold{width:32px;height:32px}html #fold svg{width:18px;height:18px}
+ html body[data-folded] #panel{padding:6px 12px}
+}
+@media(min-width:700px) and (orientation:landscape){
+ body[data-folded] main{grid-template-columns:minmax(0,1fr) auto}
+ html body[data-folded] #panel{padding:10px;align-self:center}
+ body[data-folded] #where{display:none}
+ body[data-folded] #foldrow{flex-direction:column}
+ body[data-folded] #fold svg{transform:rotate(90deg)}
+ #fold svg{transform:rotate(-90deg)}
+}

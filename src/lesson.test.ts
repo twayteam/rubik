@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { Cube, type Move } from './cube';
-import { LESSONS, bloom, info, key, reached, type Case } from './lesson';
+import { LESSONS, STAGES, bloom, info, key, reached, type Case } from './lesson';
 import { Guide, flower, level } from './solve';
 const after = (c: Case) => { const k = new Cube(c.setup); c.moves.forEach((m) => k.apply(m)); return k; };
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
@@ -25,4 +25,16 @@ test('tự làm: theo gợi ý từ đầu hoặc sau khi xoay lạc đều xong
     while (!reached(+n, k) && left--) go(g.next()!);
     expect(reached(+n, k), `chặng ${+n + 1} lần ${t}`).toBe(true);
   }
+});
+
+test('hình minh hoạ từng chặng chỉ tô đúng những mảnh đã xong ở cuối chặng', () => {
+  const dirs: [number, number, number][] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  // số mảnh màu được tô: 6 tâm; +4 cạnh trắng; +4 góc trắng; +4 cạnh giữa; +4 mặt vàng của cạnh; +4 mặt bên của cạnh vàng; 4 góc vàng; xong
+  const want = [6, 14, 26, 34, 38, 42, 54, 54];
+  STAGES.forEach((s, i) => {
+    const k = new Cube(s.setup ?? []);
+    const shown = k.cubies.reduce((n, c) => n + dirs.filter((d) => d.every((v, j) => !v || c.home[j] === v) && s.show(c.home, d)).length, 0);
+    expect(shown, s.name).toBe(want[i]);
+    expect(level(k), s.name).toBe(i === 7 || i < 6 ? 8 : 7);
+  });
 });

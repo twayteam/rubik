@@ -117,9 +117,17 @@ let pics: string[] = [];
 // ---- Lộ trình 8 chặng ----
 const doneStage = (i: number) => saved.stars[i][1];
 const enter = (i: number) => open(i, 0);
+const makePics = () => { if (!pics.length) pics = STAGES.map((s) => { view.load(s.setup ?? [], { quiet: (c, d) => !s.show(c.home, d) }); return view.snap(420, s.below ? 'below' : 'side'); }); };
+let onHome = false;
+/** Bước 1 của trang chủ: nguyên tắc chung, ba tầng từ dưới lên. */
+function drawHome() {
+  mode = 'map'; onHome = true; clear(); tabs(); document.body.className = 'on-map home'; makePics();
+  const T = [['Tầng dưới', 'Xếp xong mặt trắng ở đáy.', 'chặng 2–3', 2], ['Tầng giữa', 'Đưa 4 cạnh vào giữa.', 'chặng 4', 3], ['Tầng trên', 'Xếp nốt mặt vàng cho cả khối xong.', 'chặng 5–8', 7]] as const;
+  $('tiers').innerHTML = T.map(([n, d, s, p], i) => `<li><img src="${pics[p]}" alt="" width="130" height="130"><span class="no">${i + 1}</span><b>${n}</b><span class="what">${d}</span><small>${s}</small></li>`).join('');
+  $('go-road').onclick = drawMap;
+}
 function drawMap() {
-  mode = 'map'; clear(); tabs(); document.body.className = 'on-map';
-  if (!pics.length) pics = STAGES.map((s) => { view.load(s.setup ?? [], { quiet: (c, d) => !s.show(c.home, d) }); return view.snap(420, s.below ? 'below' : 'side'); });
+  mode = 'map'; onHome = false; clear(); tabs(); document.body.className = 'on-map'; makePics(); $('to-home').onclick = drawHome;
   const n = STAGES.filter((_, i) => doneStage(i)).length, here = STAGES.findIndex((_, i) => !doneStage(i));
   $('map-say').textContent = n === 8 ? 'Bạn đã học xong cả 8 chặng!' : n ? `Còn ${8 - n} chặng nữa là xong cả khối!` : 'Qua 8 chặng là xong cả khối!';
   $('road').innerHTML = STAGES.map((s, i) => { const d = doneStage(i), on = i === here; return `<li style="--i:${i}" class="${d ? 'done' : on ? 'here' : ''}"><button id="stage-${i + 1}"><img src="${pics[i]}" alt="" width="130" height="130"><u class="tier t${[0, 1, 1, 2, 3, 3, 3, 3][i]}">${['Khởi động', 'Tầng dưới', 'Tầng dưới', 'Tầng giữa', 'Tầng trên', 'Tầng trên', 'Tầng trên', 'Tầng trên'][i]}</u><b>${i + 1}. ${s.name}${d ? '<svg class="tick" viewBox="0 0 20 20" role="img" aria-label="Đã xong"><path d="M3 11l5 5L17 5"/></svg>' : ''}</b>${on ? `<em>${saved.stars[i].some(Boolean) ? 'Học tiếp' : 'Học'}</em>` : ''}</button></li>`; }).join('');
@@ -237,8 +245,8 @@ const L = $('lang');
 const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); };
 L.onclick = () => {
   setLang(lang === 'vi' ? 'en' : 'vi'); synth?.cancel(); paintLang();
-  if (mode === 'lesson') open(cur, step); else if (mode === 'free') void free(false); else drawMap();
+  if (mode === 'lesson') open(cur, step); else if (mode === 'free') void free(false); else if (onHome) drawHome(); else drawMap();
   localize();
 };
-try { paintLang(); watchText(); view = new CubeView($('stage'), LOOK); view.onAnchor = (p) => { pin = p; placeTalk(); }; view.showSigns(saved.signs); drawMap(); }
+try { paintLang(); watchText(); view = new CubeView($('stage'), LOOK); view.onAnchor = (p) => { pin = p; placeTalk(); }; view.showSigns(saved.signs); if (saved.stars.some((r) => r.some(Boolean))) drawMap(); else drawHome(); }
 catch (e) { console.error(e); $('nogl').hidden = false; $('panel').hidden = true; }

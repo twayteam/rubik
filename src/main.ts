@@ -59,8 +59,23 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8
 // ---- khung ----
 let view: CubeView;
 /** Lời dặn nằm trên khối: chừa chỗ phía trên để khối không bị che. */
-const fitTalk = () => { const t = $('talk'); view?.setTop(t.hidden || !t.offsetHeight ? 0 : t.offsetHeight + 14); };
-new ResizeObserver(fitTalk).observe($('talk'));
+/** Bong bóng chạy ngang theo chỗ mũi tên chỉ và nối xuống đó bằng một sợi dây có chấm. */
+let pin: { x: number; y: number } | null = null;
+const SVGNS = 'http://www.w3.org/2000/svg';
+function placeTalk() {
+  const t = $('talk'), st = $('stage'), w = st.clientWidth, bw = t.offsetWidth, bh = t.offsetHeight, tail = $('tail');
+  const x0 = Math.min(Math.max(pin ? pin.x - bw / 2 : (w - bw) / 2, 8), Math.max(8, w - bw - 8));
+  t.style.left = x0 + 'px'; t.toggleAttribute('data-pin', !!pin);
+  if (!pin || !t.offsetHeight) return tail.replaceChildren();
+  const top = t.offsetTop, bx = Math.min(Math.max(pin.x, x0 + 26), x0 + bw - 26), by = top + bh;
+  const mk = (n: string, a: Record<string, string | number>) => { const e = document.createElementNS(SVGNS, n); for (const k in a) e.setAttribute(k, String(a[k])); return e; };
+  tail.replaceChildren(
+    mk('path', { d: `M${bx} ${by - 1} L${pin.x} ${pin.y}`, class: 'wire' }),
+    mk('circle', { cx: pin.x, cy: pin.y, r: 9, class: 'dot' }), mk('circle', { cx: pin.x, cy: pin.y, r: 3.5, class: 'core' }),
+  );
+}
+const fitTalk = () => { const t = $('talk'); view?.setTop(t.hidden || !t.offsetHeight ? 0 : t.offsetHeight + 14); placeTalk(); };
+new ResizeObserver(fitTalk).observe($('talk')); new ResizeObserver(placeTalk).observe($('stage'));
 let cur = 0; // chặng đang học, tính từ 0
 /** Chỉ tô màu phần đã xong và phần đang xếp; các ô khác để xám. */
 const focus = (c?: Case): Focus => ({ quiet: (q, d) => !STAGES[cur].show(q.home, d), nest: c?.nest });
@@ -239,5 +254,5 @@ L.onclick = () => {
   if (mode === 'lesson') open(cur, step); else if (mode === 'free') void free(false); else drawMap();
   localize();
 };
-try { paintLang(); watchText(); view = new CubeView($('stage'), LOOK); view.showSigns(saved.signs); drawMap(); }
+try { paintLang(); watchText(); view = new CubeView($('stage'), LOOK); view.onAnchor = (p) => { pin = p; placeTalk(); }; view.showSigns(saved.signs); drawMap(); }
 catch (e) { console.error(e); $('nogl').hidden = false; $('panel').hidden = true; }

@@ -214,6 +214,19 @@ export class CubeView {
     }
     if (this.arrow.visible) this.drawArrow(now);
     if (this.dirty) this.draw();
+    this.emitAnchor();
+  }
+  /** Nơi mũi tên đang chỉ, tính bằng điểm ảnh trong khung khối. Null khi không có mũi tên. */
+  onAnchor: (p: { x: number; y: number } | null) => void = () => {};
+  private anchored = '';
+  private emitAnchor() {
+    let key = '', p: { x: number; y: number } | null = null;
+    if (this.arrow.visible && this.arrowMove) {
+      const w = this.box.clientWidth, h = this.box.clientHeight, q = this.around(this.arrowMove, 0, 1.75), v = new T.Vector3(...q);
+      this.root.updateMatrixWorld(); this.root.localToWorld(v); const s = this.toScreen(v);
+      p = { x: Math.round(w / 2 + s.x), y: Math.round(h / 2 + s.y) }; key = p.x + ',' + p.y;
+    }
+    if (key !== this.anchored) { this.anchored = key; this.onAnchor(p); }
   }
   private draw() { // vẽ ngay khi đổi cỡ để khối không chớp trắng
     this.dirty = false;

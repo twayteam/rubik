@@ -337,3 +337,20 @@ body[data-folded] #panel>:not(#foldrow):not(#acts){display:none!important}
 @media(min-width:700px) and (orientation:landscape){body[data-folded] #panel>#acts{display:none!important}}
 html #steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html #steps li{min-width:0}html #steps button{width:100%}
+/* bong bóng đi theo mũi tên: dây nối và chấm ở chỗ cần làm */
+#tail{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+#tail .wire{stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 7;fill:none}
+#tail .dot{fill:#fff;stroke:var(--ink);stroke-width:2.5}
+#tail .core{fill:var(--go)}
+html #stage #talk{right:auto;margin:0;width:max-content;max-width:min(640px,calc(100% - 16px))}
+html #stage #talk[data-pin]::after{display:none}
+@media(max-width:699px){html #stage #talk{left:8px;right:auto;max-width:calc(100% - 16px)}}
+/* bỏ khung bảng: nút và chữ nằm thẳng trên giấy */
+html body #panel{background:none;border:0;box-shadow:none;border-radius:0;backdrop-filter:none}
+html body #panel{padding:4px 12px 10px}
+html body #goal{border:0;background:none;box-shadow:none;padding:2px 0;border-radius:0}
+html body #goal img{width:40px;height:40px}
+html body #goal p{font-size:13px;opacity:.85}
+html body[data-folded] #panel{padding:4px 12px}
+@media(min-width:700px) and (orientation:landscape){html body #panel{padding:10px 14px}html body #goal img{width:52px;height:52px}html body #goal p{font-size:15px}}
+html body #panel :where(#where,#goal p,#steps button,.note){text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}

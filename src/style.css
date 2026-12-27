@@ -353,12 +353,12 @@ html body[data-folded] #panel{padding:4px 12px}
 html body #panel :where(#where,#goal p,#steps button,.note){text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
 /* mỗi chặng một màn: dưới khối chỉ còn tên chặng, đích đến, nút làm và Trước/Sau */
 html body #steps{display:none}
-@media(max-width:699px){html body.free main{grid-template-rows:clamp(280px,50svh,600px) minmax(0,1fr)}}
-@media(max-width:1099px) and (orientation:portrait) and (min-width:700px){html body.free main{grid-template-rows:clamp(280px,45svh,760px) minmax(0,1fr)}}
+@media(max-width:699px){}
+@media(max-width:1099px) and (orientation:portrait) and (min-width:700px){}
 /* điện thoại: phần nội dung thấp một nửa và neo sát đáy màn */
 @media(max-width:699px){
  html body main{grid-template-rows:clamp(300px,min(64svh,calc(100svh - 285px)),660px) minmax(0,1fr)}
- html body.free main{grid-template-rows:clamp(280px,50svh,600px) minmax(0,1fr)}
+ 
  html body #panel{justify-content:flex-end;gap:6px;padding:2px 12px 10px}
  html body #pad button,html body #pad button:only-child{min-height:40px;padding:4px 14px;font-size:16px;gap:10px}
  html body #pad svg{width:24px;height:24px}
@@ -375,14 +375,14 @@ html body #steps{display:none}
 /* nút xoay đã có ngay trên khối (vuốt theo mũi tên), nên bỏ nút to và nút thu gọn */
 body.lesson #pad,body.lesson #fold{display:none!important}
 #goal svg{display:none}
-@media(max-width:699px){html body main{grid-template-rows:clamp(300px,min(72svh,calc(100svh - 255px)),700px) minmax(0,1fr)}html body.free main{grid-template-rows:clamp(280px,50svh,600px) minmax(0,1fr)}}
+@media(max-width:699px){html body main{grid-template-rows:clamp(300px,min(72svh,calc(100svh - 255px)),700px) minmax(0,1fr)}}
 /* dưới khối chỉ còn tên chặng, đích đến và Trước/Sau; riêng phần giới thiệu chặng 1 còn nút Tiếp */
 body.lesson #extra{display:none!important}
 body.lesson #nav #next.go{background:var(--go);color:#fff}
 @media(max-width:699px){
  html body main{grid-template-rows:clamp(300px,min(78svh,calc(100svh - 205px)),760px) minmax(0,1fr)}
 
- html body.free main{grid-template-rows:clamp(280px,50svh,600px) minmax(0,1fr)}
+ 
 }
 /* nút trên khối là nút tròn có biểu tượng, xếp dọc ở góc phải dưới */
 html body #viewbar{left:auto;right:10px;bottom:10px;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:0}
@@ -413,3 +413,15 @@ html body #panel{grid-template-columns:minmax(0,1fr);justify-content:stretch}
  html body #goal p{min-height:2.6em}
  html body #foldrow{flex:none}
 }
+@media(max-width:699px){html body main{grid-template-rows:clamp(300px,min(82svh,calc(100svh - 178px)),800px) minmax(0,1fr)}html body #panel{gap:4px;padding-top:0}}
+
+/* chơi tự do: cùng khuôn với lộ trình, nút phụ là nút tròn trên khối, Trộn và Gợi ý đóng đinh ở đáy */
+#signs{display:none!important}
+html body.free #extra{display:block;flex:none}
+html body.free #acts{display:flex;gap:10px;margin-top:auto;flex:none}
+html body.free #acts button{flex:1;min-height:44px;font-size:16px}
+html body.free #foldrow{display:none}
+html body.free #pad{display:none}
+html body #viewbar button.ic,html body #viewbar #signbtn{width:44px;height:44px}
+@media(max-width:699px){html body #viewbar button.ic,html body #viewbar #signbtn{width:40px;height:40px}}
+@media(min-width:700px){html body.free #acts button{min-height:52px;font-size:19px}html body #viewbar button.ic,html body #viewbar #signbtn{width:52px;height:52px}}

@@ -83,7 +83,17 @@ let run = 0; // tăng mỗi khi đổi màn, để việc đang chạy dở tự
 let idle: ReturnType<typeof setTimeout>[] = [];
 const calmDown = () => { idle.forEach(clearTimeout); idle = []; };
 
-function acts(list: { t: string; go?: boolean; f: () => void }[]) { $('acts').replaceChildren(...list.map((a) => { const b = document.createElement('button'); b.textContent = a.t; if (a.go) b.className = 'go'; b.onclick = a.f; return b; })); }
+const ICON: Record<string, string> = {
+  undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -6)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  fresh: '<rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+};
+function acts(list: { t: string; go?: boolean; ic?: string; f: () => void }[]) {
+  document.querySelectorAll('#viewbar .ic').forEach((e) => e.remove());
+  const bar = $('viewbar');
+  list.filter((a) => a.ic).forEach((a) => { const b = document.createElement('button'); b.className = 'ic'; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[a.ic!]}</svg>`; b.setAttribute('aria-label', tr(a.t)); b.title = tr(a.t); b.onclick = a.f; bar.append(b); });
+  list = list.filter((a) => !a.ic);
+  $('acts').replaceChildren(...list.map((a) => { const b = document.createElement('button'); b.textContent = a.t; if (a.go) b.className = 'go'; b.onclick = a.f; return b; }));
+}
 function pad(keys: string[]) {
   $('pad').className = keys.length > 4 ? 'many' : '';
   $('pad').innerHTML = keys.map((k) => `<button data-k="${k}">${moveIcon(k)}<span>${info(k).short}</span></button>`).join('');
@@ -114,7 +124,7 @@ function drawMap() {
   $('road').innerHTML = STAGES.map((s, i) => { const d = doneStage(i), on = i === here; return `<li style="--i:${i}" class="${d ? 'done' : on ? 'here' : ''}"><button id="stage-${i + 1}"><img src="${pics[i]}" alt="" width="130" height="130"><b>${i + 1}. ${s.name}${d ? '<svg class="tick" viewBox="0 0 20 20" role="img" aria-label="Đã xong"><path d="M3 11l5 5L17 5"/></svg>' : ''}</b>${on ? `<em>${saved.stars[i].some(Boolean) ? 'Học tiếp' : 'Học'}</em>` : ''}</button></li>`; }).join('');
   STAGES.forEach((_, i) => ($(`stage-${i + 1}`).onclick = () => enter(i)));
 }
-function clear() { $('more').hidden = true; document.body.classList.remove('intro'); view?.aim(null); $('res').hidden = true; if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
+function clear() { $('more').hidden = true; $('signbtn').hidden = true; document.querySelectorAll('#viewbar .ic').forEach((e) => e.remove()); document.body.classList.remove('intro'); view?.aim(null); $('res').hidden = true; if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
 function open(stage: number, i: number) {
   mode = 'lesson'; cur = stage; step = i; document.body.className = 'lesson'; clear(); tabs(); $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
   const g = $('goal'); g.hidden = false; g.querySelector('p')!.textContent = 'Đích đến: ' + (cur === 0 ? 'biết tâm, cạnh, góc và xoay được 4 mặt.' : LESSONS[cur].goal);
@@ -186,11 +196,11 @@ function follow(n = 0) {
 
 // ---- Chơi tự do, có gợi ý tới khi xong cả khối ----
 async function free(shuffle = false) {
-  mode = 'free'; document.body.className = 'free'; clear(); tabs(); $('where').hidden = true; $('signs').hidden = false;
+  mode = 'free'; document.body.className = 'free'; clear(); tabs(); $('where').hidden = true; $('signs').hidden = false; $('signbtn').hidden = false; paintSigns();
   view.load([]); view.arrive(); view.canDrag = true; view.springBack = false;
   const me = run, undo: Move[] = []; let mixed = false, guide = new Guide(() => view.cube), leading = false;
   const stage = () => Math.min(8, Math.floor(guide.best / 10) + 1);
-  const bar = () => { $('acts').firstElementChild?.classList.toggle('go', !mixed); $('extra').innerHTML = mixed ? `<p class="note">Chặng ${stage()} trong 8: ${STAGES[stage() - 1].name}</p><div class="bar">${STAGES.map((_, i) => `<i class="${i + 1 < stage() ? 'done' : i + 1 === stage() ? 'now' : ''}"></i>`).join('')}</div>` : ''; };
+  const bar = () => { $('acts').firstElementChild?.classList.toggle('go', !mixed); $('acts').children[1]?.classList.toggle('go', mixed); $('extra').innerHTML = mixed ? `<p class="note">Chặng ${stage()} trong 8: ${STAGES[stage() - 1].name}</p><div class="bar">${STAGES.map((_, i) => `<i class="${i + 1 < stage() ? 'done' : i + 1 === stage() ? 'now' : ''}"></i>`).join('')}</div>` : ''; };
   const hint = () => { const m = guide.next(); if (!m) { leading = false; pad([]); return tell('Khối đang xong rồi. Bấm Trộn để chơi nhé.'); } leading = true; view.point(m); one(m); tell(say(m)); };
   const after = (m: Move) => {
     const want = guide.next(), was = stage(), end = guide.did(m); view.point(null); pad([]);
@@ -210,15 +220,17 @@ async function free(shuffle = false) {
   tell('Vuốt để xoay khối. Bấm Trộn để bắt đầu giải.');
   acts([
     { t: 'Trộn', go: true, f: mix }, { t: 'Gợi ý', f: () => { if (!view.busy) hint(); } },
-    { t: 'Lùi', f: async () => { const m = undo[undo.length - 1]; if (!m || view.busy) return; const b = { ...m, q: 4 - m.q }; if (await view.turn(b, 1000)) { undo.pop(); after(b); } } },
-    { t: 'Khối mới', f: () => void free() },
+    { t: 'Lùi', ic: 'undo', f: async () => { const m = undo[undo.length - 1]; if (!m || view.busy) return; const b = { ...m, q: 4 - m.q }; if (await view.turn(b, 1000)) { undo.pop(); after(b); } } },
+    { t: 'Khối mới', ic: 'fresh', f: () => void free() },
   ]);
   if (shuffle) { await wait(900); if (me === run) await mix(); }
 }
 
 $('tab-map').onclick = $('where').onclick = drawMap; $('tab-free').onclick = () => void free();
 const box = $<HTMLInputElement>('signs-on'); box.checked = saved.signs;
-box.onchange = () => { saved.signs = box.checked; save(); view.showSigns(box.checked); };
+function paintSigns() { const b = $('signbtn'); b.setAttribute('aria-pressed', String(saved.signs)); box.checked = saved.signs; }
+box.onchange = () => { saved.signs = box.checked; save(); view.showSigns(box.checked); paintSigns(); };
+$('signbtn').onclick = () => { box.checked = !box.checked; box.onchange!(new Event('change')); };
 const LOOK: Look = { action: '#7a35f0', edge: '#ffffff', ink: '#2c1470', quiet: '#aab0cd', body: '#23263d' };
 const L = $('lang');
 const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); };

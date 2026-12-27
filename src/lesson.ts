@@ -30,7 +30,7 @@ export function keysOf(ms: Move[]): string[] { const on = new Set(ms.map((m) => 
 export interface Case { moves: Move[]; groups: number[]; setup: Move[]; nest?: V; hello?: string; notes?: Record<number, string> }
 export interface Pick extends Case { id: string; label: string }
 export interface Phase { prep: string; note: string; ask: string; top?: boolean; picks: Pick[]; done: string }
-export interface Lesson { watch: string; won: string; follow: Case[]; between: string; followed: string; solo: string; tries: (() => Case)[]; soloWon: string; keys: string[]; real: Phase[]; realWon: string }
+export interface Lesson { goal: string; watch: string; won: string; follow: Case[]; between: string; followed: string; solo: string; tries: (() => Case)[]; soloWon: string; keys: string[]; real: Phase[]; realWon: string }
 
 const kase = (moves: Move[], groups: number[], more: Partial<Case> = {}): Case => { const ms = quarters(moves); return { moves: ms, groups, setup: invertAll(ms), ...more }; };
 const again = (n: number, k: number) => Array.from({ length: n }, () => k);
@@ -55,6 +55,7 @@ const RAISE = 'Nếu ô bên phải ở mặt trên đã có cánh, xoay mặt t
 
 export const LESSONS: Record<number, Lesson> = {
   1: {
+    goal: '4 cạnh trắng nằm ở mặt dưới, mỗi cạnh khớp màu với tâm bên cạnh.',
     watch: 'Xếp 4 cạnh trắng quanh tâm vàng như bông hoa, rồi đưa xuống dưới.', won: 'Bông hoa đã thành dấu cộng trắng ở mặt dưới.',
     follow: [petals, land], between: 'Đủ 4 cánh hoa rồi!', followed: 'Xong dấu cộng trắng! Mỗi cánh xuống khi màu cạnh trùng với tâm.',
     solo: 'Xếp bông hoa trắng quanh tâm vàng trước nhé.', tries: [mix], soloWon: 'Bạn tự làm được dấu cộng trắng rồi!', keys: keysOf(parse('R U F L y')),
@@ -67,6 +68,7 @@ export const LESSONS: Record<number, Lesson> = {
     ], realWon: 'Khối thật của bạn đã có dấu cộng trắng!',
   },
   2: {
+    goal: 'cả tầng trắng xong: 4 góc trắng ở mặt dưới, màu hai bên khớp với tâm.',
     watch: 'Góc trắng cần xuống ô viền tím.', won: 'Góc trắng vào chỗ rồi. Chỉ cần 4 bước.',
     follow: [corner(1), corner(3)], between: 'Đúng rồi! Giờ thử góc khó hơn: làm 4 bước đó 3 lần.', followed: 'Xong! 4 bước, lặp lại 3 lần.',
     solo: 'Đưa góc trắng xuống ô viền tím nhé.', tries: [() => corner(1), () => corner(3)], soloWon: 'Bạn tự đưa góc trắng vào chỗ rồi!', keys: keysOf(FOUR),
@@ -75,6 +77,7 @@ export const LESSONS: Record<number, Lesson> = {
     realWon: 'Bạn xếp xong cả tầng trắng trên khối thật!',
   },
   3: {
+    goal: 'hai tầng dưới xong, mặt trên chỉ còn các mảnh vàng.',
     watch: 'Cạnh ở trên cần xuống ô viền tím.', won: 'Cạnh vào chỗ rồi. 4 bước, rồi thêm 4 bước.',
     follow: [right, { ...left, hello: 'Lần này sang bên trái. ' }], between: 'Đúng rồi! Giờ đưa cạnh sang bên trái.', followed: 'Giỏi quá! Hai bên làm giống nhau, chỉ đổi chiều.',
     solo: 'Đưa cạnh xuống ô viền tím nhé.', tries: [() => right, () => left], soloWon: 'Bạn tự đưa cạnh vào tầng giữa rồi!', keys: [],
@@ -83,6 +86,7 @@ export const LESSONS: Record<number, Lesson> = {
     realWon: 'Hai tầng dưới trên khối thật đã xong!',
   },
   4: {
+    goal: 'mặt trên có dấu cộng vàng.',
     watch: 'Biến vạch vàng thành dấu cộng vàng.', won: 'Có dấu cộng vàng rồi! 4 bước ở giữa là 4 bước bạn đã biết.',
     follow: [line, { ...ell, hello: 'Hình chữ L: làm chuỗi này 2 lần. ' }], between: 'Đúng rồi! Giờ thử từ hình chữ L.', followed: 'Xong! Vạch làm 1 lần, chữ L làm 2 lần.',
     solo: 'Làm dấu cộng vàng ở mặt trên nhé.', tries: [() => line, () => ell], soloWon: 'Bạn tự làm được dấu cộng vàng rồi!', keys: keysOf(CROSS),
@@ -91,6 +95,7 @@ export const LESSONS: Record<number, Lesson> = {
     realWon: 'Khối thật của bạn đã có dấu cộng vàng!',
   },
   5: {
+    goal: '4 cạnh vàng khớp màu với tâm bên cạnh. Góc vàng chưa đúng chỗ cũng không sao.',
     watch: 'Đổi chỗ các cạnh vàng cho khớp màu bốn mặt bên.', won: 'Bốn cạnh vàng khớp màu rồi.',
     follow: [two], between: '', followed: 'Đúng rồi! 4 bước, rồi thêm 5 bước.',
     solo: 'Làm cho 4 cạnh vàng khớp màu mặt bên nhé.', tries: [() => two], soloWon: 'Bạn tự xếp khớp 4 cạnh vàng rồi!', keys: keysOf(EDGES),
@@ -99,6 +104,7 @@ export const LESSONS: Record<number, Lesson> = {
     realWon: 'Bốn cạnh vàng trên khối thật đã khớp!',
   },
   6: {
+    goal: '4 góc vàng đã về đúng chỗ, dù có góc còn xoay sai.',
     watch: 'Đổi chỗ 3 góc vàng. Góc phía trước bên phải đứng yên.', won: 'Cả 4 góc về đúng chỗ. Góc còn xoay sai cũng không sao.',
     follow: [three], between: '', followed: 'Đúng rồi! 4 bước, rồi thêm 4 bước.',
     solo: 'Đưa 4 góc vàng về đúng chỗ nhé.', tries: [() => three], soloWon: 'Bạn tự đưa 4 góc về chỗ rồi!', keys: keysOf(CORNERS),
@@ -107,6 +113,7 @@ export const LESSONS: Record<number, Lesson> = {
     realWon: 'Bốn góc trên khối thật đã về chỗ!',
   },
   7: {
+    goal: 'cả khối xong, mỗi mặt một màu.',
     watch: 'Xoay từng góc cho vàng lên trên. Khối sẽ rối một lúc rồi tự về.', won: 'Xong cả khối! Góc xong thì xoay mặt trên, đừng xoay cả khối.',
     follow: [spin(2, 4)], between: '', followed: 'Bạn vừa giải xong cả khối!',
     solo: 'Xoay các góc cho vàng lên trên nhé.', tries: [() => spin(4, 2), () => spin(2, 4)], soloWon: 'Bạn tự giải xong khối rồi!', keys: keysOf([...SPIN, ...parse('U')]),

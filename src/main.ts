@@ -21,7 +21,15 @@ let voice: SpeechSynthesisVoice | undefined;
 const synth = 'speechSynthesis' in window ? speechSynthesis : undefined;
 const findVoice = () => { voice = synth?.getVoices().find((v) => /^vi/i.test(v.lang)); $('voice').hidden = !voice; };
 findVoice(); synth?.addEventListener?.('voiceschanged', findVoice);
-function speak(text: string) { if (!voice || !synth || !navigator.userActivation?.hasBeenActive) return; synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; synth.speak(u); }
+const keep: SpeechSynthesisUtterance[] = []; // giữ tham chiếu để trình duyệt không bỏ giữa chừng
+function speak(text: string) {
+  if (!voice || !synth || !navigator.userActivation?.hasBeenActive) return; synth.cancel(); keep.length = 0;
+  // đọc từng câu một: giọng máy hay dừng khi câu quá dài
+  for (const part of text.match(/[^.!?…:]+[.!?…:]*/g) ?? [text]) {
+    const t = part.trim(); if (!t) continue;
+    const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; keep.push(u); synth.speak(u);
+  }
+}
 function tell(text: string) { $('say').textContent = text; speak(text); }
 $('voice').onclick = () => speak($('say').textContent ?? '');
 
@@ -84,9 +92,14 @@ function drawMap() {
   $('road').innerHTML = STAGES.map((s, i) => { const d = doneStage(i), on = i === here; return `<li style="--i:${i}" class="${d ? 'done' : on ? 'here' : ''}"><button id="stage-${i + 1}"><img src="${pics[i]}" alt="" width="130" height="130"><b>${i + 1}. ${s.name}${d ? '<svg class="tick" viewBox="0 0 20 20" role="img" aria-label="Đã xong"><path d="M3 11l5 5L17 5"/></svg>' : ''}</b>${on ? `<em>${saved.stars[i].some(Boolean) ? 'Học tiếp' : 'Học'}</em>` : ''}</button></li>`; }).join('');
   STAGES.forEach((_, i) => ($(`stage-${i + 1}`).onclick = () => enter(i)));
 }
-function clear() { run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
+function clear() { if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
 function open(stage: number, i: number) {
   mode = 'lesson'; cur = stage; step = i; document.body.className = ''; clear(); drawSteps(); tabs(); $('steps').hidden = $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
+  const at = cur * 4 + i, goAt = (n: number) => open(Math.floor(n / 4), n % 4);
+  view.below(false); const fl = $('flip'); fl.hidden = !STAGES[cur].below; fl.setAttribute('aria-pressed', 'false'); fl.textContent = 'Nhìn từ dưới';
+  fl.onclick = () => { const on = fl.getAttribute('aria-pressed') !== 'true'; fl.setAttribute('aria-pressed', String(on)); fl.textContent = on ? 'Nhìn thường' : 'Nhìn từ dưới'; view.below(on); };
+  $('nav').hidden = false; ($('prev') as HTMLButtonElement).disabled = at === 0; ($('next') as HTMLButtonElement).disabled = at === 31;
+  $('prev').onclick = () => goAt(at - 1); $('next').onclick = () => goAt(at + 1);
   (cur === 0 ? [meet, turns, quiz, facts] : [watch, follow, solo, real])[i](); view.arrive();
 }
 /** Nút đi tiếp khi xong bước 4 của một chặng. */
@@ -138,7 +151,14 @@ function facts() {
 // ---- 1. Xem ----
 const lesson = () => LESSONS[cur];
 const demo = () => (cur === 1 ? bloom : lesson().follow[0]);
-function watch() { put(demo()); tell(lesson().watch); acts([{ t: 'Xem mẫu', go: true, f: play }]); }
+function watch(end = false) {
+  const c = demo(), L = lesson(); clear();
+  // thế đã xong: chặng 7 dừng ở góc về chỗ nhưng còn xoay sai, các chặng khác là thế ở cuối bài mẫu
+  if (end) view.load(cur === 6 ? STAGES[6].setup! : [...c.setup, ...c.moves], focus()); else put(c);
+  tell(end ? `Kết quả: ${L.goal}` : L.watch);
+  $('extra').innerHTML = end ? '' : `<p class="note"><b>Kết quả:</b> ${L.goal}</p>`;
+  acts([{ t: 'Xem mẫu', go: true, f: play }, { t: end ? 'Về thế ban đầu' : 'Xem kết quả', f: () => watch(!end) }]);
+}
 async function play() {
   const c = demo(), all = c.moves; clear(); const me = run; put(c); beads(0, c.groups);
   await wait(500);

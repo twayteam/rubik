@@ -149,6 +149,8 @@ export class CubeView {
   /** Khối lắc đầu khi xoay chưa đúng. */
   shake() { if (!calm.matches) this.shaking = 1; }
   /** Khối nảy vào khi mở một màn. */
+  /** Lật khối để nhìn từ dưới lên (xem mặt dưới), hoặc về góc nhìn thường. */
+  below(on: boolean) { this.rest = { yaw: 0.6, pitch: on ? -0.65 : 0.5 }; this.springing = true; this.dirty = true; }
   arrive() { if (!calm.matches) this.enter = 1; }
   private confetti() {
     const w = this.box.clientWidth, h = this.box.clientHeight;

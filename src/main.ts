@@ -54,7 +54,6 @@ function moveIcon(k: string) {
   const turn = { up: 0, right: 90, down: 180, left: 270 }[icon], x = lit === 'R' ? 38.5 : lit === 'L' ? 8.5 : 23.5, y = lit === 'U' ? 8.5 : lit === 'D' ? 38.5 : 23.5;
   return `<svg viewBox="0 0 48 48" aria-hidden="true">${cells}<path transform="translate(${x} ${y}) rotate(${turn})" d="M0-19 9-6H4V19H-4V-6H-9Z" ${skin}/></svg>`;
 }
-const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg>';
 
 // ---- khung ----
 let view: CubeView;
@@ -80,7 +79,6 @@ let cur = 0; // chặng đang học, tính từ 0
 /** Chỉ tô màu phần đã xong và phần đang xếp; các ô khác để xám. */
 const focus = (c?: Case): Focus => ({ quiet: (q, d) => !STAGES[cur].show(q.home, d), nest: c?.nest });
 const put = (c: Case) => view.load(c.setup, focus(c));
-const STEPS = ['Xem', 'Làm theo'];
 let run = 0; // tăng mỗi khi đổi màn, để việc đang chạy dở tự dừng
 let idle: ReturnType<typeof setTimeout>[] = [];
 const calmDown = () => { idle.forEach(clearTimeout); idle = []; };
@@ -99,19 +97,15 @@ function beads(done: number, groups: number[]) {
   for (const g of groups) { h += '<li>'; for (let j = 0; j < g; j++, i++) h += `<i class="${i < done ? 'done' : i === done ? 'now' : ''}"></i>`; h += '</li>'; }
   $('extra').innerHTML = `<ul class="beads${total > 20 ? ' long' : ''}" role="img" aria-label="Xong ${done} trên ${total} bước">${h}</ul>`;
 }
-function drawSteps() {
-  $('steps').innerHTML = STEPS.map((s, i) => `<li><button id="step-${i}" class="${saved.stars[cur][i] ? 'won' : ''}" ${mode === 'lesson' && i === step ? 'aria-current="step"' : ''}>${STAR}${s}</button></li>`).join('');
-  STEPS.forEach((_, i) => ($(`step-${i}`).onclick = () => open(cur, i)));
-}
-function win(i: number) { saved.stars[cur][i] = true; save(); drawSteps(); $(`step-${i}`).classList.add('fresh'); view.celebrate(); }
+function win(i: number) { saved.stars[cur][i] = true; save(); view.celebrate(); }
 
 let step = 0;
 let mode: 'map' | 'lesson' | 'free' = 'map';
 let pics: string[] = [];
 
 // ---- Lộ trình 8 chặng ----
-const doneStage = (i: number) => saved.stars[i][0] && saved.stars[i][1];
-const enter = (i: number) => open(i, Math.max(0, [0, 1].findIndex((k) => !saved.stars[i][k])));
+const doneStage = (i: number) => saved.stars[i][1];
+const enter = (i: number) => open(i, 0);
 function drawMap() {
   mode = 'map'; clear(); tabs(); document.body.className = 'on-map';
   if (!pics.length) pics = STAGES.map((s) => { view.load(s.setup ?? [], { quiet: (c, d) => !s.show(c.home, d) }); return view.snap(420, s.below ? 'below' : 'side'); });
@@ -126,17 +120,17 @@ function peek(src: string, text: string) {
   d.showModal();
 }
 $('peek').onclick = () => $<HTMLDialogElement>('peek').close();
-function clear() { $('res').hidden = true; if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
+function clear() { view?.aim(null); $('res').hidden = true; if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
 function open(stage: number, i: number) {
-  mode = 'lesson'; cur = stage; step = i; document.body.className = ''; clear(); drawSteps(); tabs(); $('steps').hidden = $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
+  mode = 'lesson'; cur = stage; step = i; document.body.className = ''; clear(); tabs(); $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
   const g = $('goal'), gi = g.querySelector('img')!; g.hidden = !pics[cur]; if (pics[cur]) { gi.src = pics[cur]; g.querySelector('p')!.textContent = 'Đích đến: ' + (cur === 0 ? 'biết tâm, cạnh, góc và xoay được 4 mặt.' : LESSONS[cur].goal); }
   g.onclick = () => peek(pics[cur], g.querySelector('p')!.textContent ?? '');
-  const at = cur * 2 + i, goAt = (n: number) => open(Math.floor(n / 2), n % 2);
+  const at = cur, goAt = (n: number) => open(n, 0);
   view.below(false); const fl = $('flip'); fl.hidden = !STAGES[cur].below; fl.setAttribute('aria-pressed', 'false'); fl.textContent = 'Nhìn từ dưới';
   fl.onclick = () => { const on = fl.getAttribute('aria-pressed') !== 'true'; fl.setAttribute('aria-pressed', String(on)); fl.textContent = on ? 'Nhìn thường' : 'Nhìn từ dưới'; view.below(on); };
-  $('nav').hidden = false; ($('prev') as HTMLButtonElement).disabled = at === 0; ($('next') as HTMLButtonElement).disabled = at === 15;
+  $('nav').hidden = false; ($('prev') as HTMLButtonElement).disabled = at === 0; ($('next') as HTMLButtonElement).disabled = at === 7;
   $('prev').onclick = () => goAt(at - 1); $('next').onclick = () => goAt(at + 1);
-  (cur === 0 ? [meet, turns] : [watch, follow])[i](); view.arrive();
+  (cur === 0 ? [meet, turns][i] : follow)(); view.arrive();
 }
 /** Nút đi tiếp khi xong bước cuối của một chặng. */
 const onward = () => (cur < 7 ? { t: 'Chặng tiếp theo', go: true, f: () => enter(cur + 1) } : { t: 'Tự giải cả khối', go: true, f: () => void free(true) });
@@ -148,7 +142,7 @@ const TURNS = parse("R R' U U' L L' F F'");
 const only = (n: number): Focus => ({ quiet: (c) => kind(c) !== n });
 function meet(i = 0) {
   const T = ['6 ô ở giữa là tâm. Tâm không bao giờ đổi chỗ.', 'Mảnh có 2 màu là cạnh. Có 12 cạnh.', 'Mảnh có 3 màu là góc. Có 8 góc.'];
-  clear(); view.load([], only(i + 1)); tell(T[i]);
+  clear(); view.load([], only(i + 1)); view.aim([[0, 0, 1.5], [1.5, 0, 1.5], [1.5, 1.5, 1.5]][i] as [number, number, number]); tell(T[i]);
   if (i < 2) return acts([{ t: 'Tiếp', go: true, f: () => meet(i + 1) }]);
   win(0); acts([{ t: 'Xem lại', f: () => meet() }, { t: 'Đến lượt bạn', go: true, f: () => open(0, 1) }]);
 }
@@ -156,35 +150,20 @@ function turns() {
   clear(); view.load([]); view.canDrag = true;
   steps({ moves: TURNS, groups: [2, 2, 2, 2], setup: [] }, () => { win(1); tell('Bạn xoay được 4 mặt rồi!'); acts([{ t: 'Làm lại', f: () => open(0, 1) }, onward()]); });
 }
-// ---- 1. Xem ----
+// ---- Chặng 2..8: làm theo từng bước trên khối ----
 const lesson = () => LESSONS[cur];
 const demo = () => (cur === 1 ? bloom : lesson().follow[0]);
-function watch() {
-  clear(); put(demo()); tell(lesson().watch); acts([{ t: 'Xem mẫu', go: true, f: play }]);
+function resOff() { const r = $('res'); r.setAttribute('aria-pressed', 'false'); r.textContent = 'Xem kết quả'; }
+/** Nút xem khối xong trông thế nào; bấm lại thì làm lại từ đầu bước đang dở. */
+function showResult(n: number) {
   const r = $('res'); r.hidden = false; resOff();
   r.onclick = () => {
-    const on = r.getAttribute('aria-pressed') !== 'true', c = demo();
-    r.setAttribute('aria-pressed', String(on)); r.textContent = on ? 'Về thế ban đầu' : 'Xem kết quả'; synth?.cancel();
+    if (r.getAttribute('aria-pressed') === 'true') return follow(n);
+    const c = demo(); r.setAttribute('aria-pressed', 'true'); r.textContent = 'Về thế ban đầu';
+    run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.point(null); view.canDrag = false; view.allow = () => false;
     // thế đã xong: chặng 7 dừng ở góc về chỗ nhưng còn xoay sai, các chặng khác là thế ở cuối bài mẫu
-    if (on) { view.load(cur === 6 ? STAGES[6].setup! : [...c.setup, ...c.moves], focus()); tell(`Kết quả: ${lesson().goal}`); } else { put(c); tell(lesson().watch); }
+    view.load(cur === 6 ? STAGES[6].setup! : [...c.setup, ...c.moves], focus()); tell(`Kết quả: ${lesson().goal}`);
   };
-}
-function resOff() { const r = $('res'); r.setAttribute('aria-pressed', 'false'); r.textContent = 'Xem kết quả'; }
-async function play() { resOff();
-  const c = demo(), all = c.moves; clear(); const me = run; put(c); beads(0, c.groups);
-  await wait(500);
-  for (let i = 0; i < all.length; i++) {
-    if (me !== run) return;
-    // chuỗi dài: 9 bước đầu chỉ kỹ, các bước lặp lại sau đi liền nhau
-    const slow = i < 9;
-    if (slow || c.notes?.[i]) tell((c.notes?.[i] ?? '') + say(all[i])); else $('say').textContent = say(all[i]);
-    if (slow) { view.point(all[i]); await wait(2300); if (me !== run) return; view.point(null); }
-    if (!(await view.turn(all[i], slow ? 2400 : 1600))) return;
-    beads(i + 1, c.groups); await wait(350);
-  }
-  if (me !== run) return;
-  view.hideNest(); win(0); tell(lesson().won);
-  acts([{ t: 'Xem lại', f: play }, { t: 'Đến lượt bạn', go: true, f: () => open(cur, 1) }]);
 }
 
 // ---- 2. Làm theo ----
@@ -201,7 +180,7 @@ function steps(c: Case, end: () => void) {
   show();
 }
 function follow(n = 0) {
-  const L = lesson(), c = L.follow[n]; clear(); put(c);
+  const L = lesson(), c = L.follow[n]; clear(); put(c); showResult(n);
   steps(c, () => {
     if (n + 1 < L.follow.length) { view.celebrate(); tell(L.between); return acts([{ t: 'Làm tiếp', go: true, f: () => follow(n + 1) }]); }
     win(1); tell(L.followed); acts([{ t: 'Làm lại', f: () => follow() }, onward()]);
@@ -210,7 +189,7 @@ function follow(n = 0) {
 
 // ---- Chơi tự do, có gợi ý tới khi xong cả khối ----
 async function free(shuffle = false) {
-  mode = 'free'; document.body.className = ''; clear(); tabs(); $('steps').hidden = $('where').hidden = true; $('signs').hidden = false;
+  mode = 'free'; document.body.className = 'free'; clear(); tabs(); $('where').hidden = true; $('signs').hidden = false;
   view.load([]); view.arrive(); view.canDrag = true; view.springBack = false;
   const me = run, undo: Move[] = []; let mixed = false, guide = new Guide(() => view.cube), leading = false;
   const stage = () => Math.min(8, Math.floor(guide.best / 10) + 1);

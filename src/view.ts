@@ -117,7 +117,7 @@ export class CubeView {
       this.parts.set(c, g); this.root.add(g);
     }
     this.nest.visible = !!focus.nest; if (focus.nest) this.nest.position.copy(vec(focus.nest));
-    this.point(null); this.place(); this.pitch = this.rest.pitch; this.yaw = this.rest.yaw;
+    this.aimAt = null; this.aimMove = null; this.point(null); this.place(); this.pitch = this.rest.pitch; this.yaw = this.rest.yaw;
   }
   get token() { return this.gen; }
   showSigns(on: boolean) { this.signsOn = on; this.signs.forEach((s) => (s.visible = on)); this.dirty = true; }
@@ -219,10 +219,21 @@ export class CubeView {
   /** Nơi mũi tên đang chỉ, tính bằng điểm ảnh trong khung khối. Null khi không có mũi tên. */
   onAnchor: (p: { x: number; y: number } | null) => void = () => {};
   private anchored = '';
+  private aimAt: V | null = null;
+  /** Trỏ bong bóng vào một điểm trên khối (toạ độ khối, mặt ngoài ở ±1.5). Null để bỏ. */
+  aim(p: V | null) { this.aimAt = p; this.aimMove = null; }
+  private aimMove: Move | null = null;
+  /** Trỏ bong bóng vào chỗ mũi tên của lượt xoay này sẽ chỉ, khi chưa hiện mũi tên. */
+  aimAtMove(m: Move | null) { this.aimMove = m; this.aimAt = null; }
   private emitAnchor() {
-    let key = '', p: { x: number; y: number } | null = null;
-    if (this.arrow.visible && this.arrowMove) {
-      const w = this.box.clientWidth, h = this.box.clientHeight, q = this.around(this.arrowMove, 0, 1.75), v = new T.Vector3(...q);
+    let key = '', p: { x: number; y: number } | null = null, v: T.Vector3 | null = null;
+    // mũi tên chỉ đâu thì trỏ đó; chưa có mũi tên thì trỏ vào chỗ được chỉ định, hoặc ô đích đang tô viền tím
+    if (this.arrow.visible && this.arrowMove) v = new T.Vector3(...this.around(this.arrowMove, 0, 1.75));
+    else if (this.aimAt) v = vec(this.aimAt);
+    else if (this.aimMove) v = new T.Vector3(...this.around(this.aimMove, 0, 1.75));
+    else if (this.nest.visible) v = this.nest.position.clone().multiply(new T.Vector3(...(this.nest.position.toArray().map((n) => (n ? 1.5 : 1)) as V)));
+    if (v) {
+      const w = this.box.clientWidth, h = this.box.clientHeight;
       this.root.updateMatrixWorld(); this.root.localToWorld(v); const s = this.toScreen(v);
       p = { x: Math.round(w / 2 + s.x), y: Math.round(h / 2 + s.y) }; key = p.x + ',' + p.y;
     }

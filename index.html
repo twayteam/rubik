@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tự giải Rubik</title>
+<meta name="claude:search" content="Trang học giải Rubik 3x3 bằng tiếng Việt cho trẻ em. Lộ trình 8 chặng có hình khối 3D, mỗi chặng gồm xem mẫu, làm theo mũi tên, tự làm và làm trên khối thật, cùng chế độ tự giải cả khối có gợi ý từng bước. Nền giấy ô ly, chữ mực tím.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+  <h1>Tự giải Rubik</h1>
+  <nav aria-label="Chế độ"><button id="tab-map" aria-pressed="true">Lộ trình</button><button id="tab-free" aria-pressed="false">Chơi tự do</button></nav>
+</header>
+<section id="map"><p id="map-say"></p><ol id="road"></ol></section>
+<main>
+  <section id="stage" aria-label="Khối Rubik 3D"><p id="nogl" hidden>Máy này chưa bật được hình 3D. Hãy thử trình duyệt Chrome hoặc Safari bản mới.</p></section>
+  <section id="panel">
+    <button id="where"></button>
+    <ol id="steps"></ol>
+    <div id="talk"><p id="say" aria-live="polite">Đang mở khối…</p><button id="voice" hidden aria-label="Nghe lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div id="extra"></div>
+    <div id="pad"></div>
+    <div id="acts"></div>
+    <label id="signs"><input type="checkbox" id="signs-on"> Hiện hình trên mỗi màu</label>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

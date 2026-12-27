@@ -1,0 +1,1 @@
+{"name":"rubik","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","test":"vitest run"},"dependencies":{"@fontsource/andika":"^6.0.1","@fontsource/mali":"^6.0.1","three":"^0.180.0"},"devDependencies":{"@types/three":"^0.180.0","typescript":"^7.1.2","vite":"^8.4.6","vitest":"^5.1.2"}}

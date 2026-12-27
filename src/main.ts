@@ -22,17 +22,23 @@ let voice: SpeechSynthesisVoice | undefined;
 const synth = 'speechSynthesis' in window ? speechSynthesis : undefined;
 let muted = (() => { try { return localStorage.getItem('goc-mute') === '1'; } catch { return false; } })();
 const findVoice = () => { voice = synth?.getVoices().find((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang)); paintMute(); };
-function paintMute() { $('mute').hidden = !voice; $('voice').hidden = !voice || muted; $('mute').setAttribute('aria-pressed', String(muted)); $('mute').setAttribute('aria-label', tr(muted ? 'Bật tiếng' : 'Tắt tiếng')); }
+function paintMute() { $('mute').hidden = !synth; $('voice').hidden = !synth || muted; $('mute').setAttribute('aria-pressed', String(muted)); $('mute').setAttribute('aria-label', tr(muted ? 'Bật tiếng' : 'Tắt tiếng')); }
 $('mute').onclick = () => { muted = !muted; try { localStorage.setItem('goc-mute', muted ? '1' : '0'); } catch { /* không lưu được */ } if (muted) synth?.cancel(); else speak($('say').textContent ?? ''); paintMute(); };
 findVoice(); synth?.addEventListener?.('voiceschanged', findVoice);
+// iPhone/iPad nạp danh sách giọng chậm và không phải lúc nào cũng báo voiceschanged: hỏi lại vài lần
+for (let n = 1; n <= 10; n++) setTimeout(() => { if (!voice) findVoice(); }, n * 400);
+// Safari chỉ cho đọc sau lần chạm đầu tiên: mở khoá bằng một câu im lặng
+let unlocked = false;
+const unlock = () => { if (unlocked || !synth) return; unlocked = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch { /* bỏ qua */ } };
+addEventListener('pointerdown', unlock, { once: true, capture: true }); addEventListener('touchend', unlock, { once: true, capture: true });
 const keep: SpeechSynthesisUtterance[] = []; // giữ tham chiếu để trình duyệt không bỏ giữa chừng
 function speak(text: string) {
   if (muted) return;
-  if (!voice || !synth || !navigator.userActivation?.hasBeenActive) return; synth.cancel(); keep.length = 0;
+  if (!synth || !unlocked) return; synth.cancel(); keep.length = 0;
   // đọc từng câu một: giọng máy hay dừng khi câu quá dài
   for (const part of text.match(/[^.!?…:]+[.!?…:]*/g) ?? [text]) {
     const t = part.trim(); if (!t) continue;
-    const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; keep.push(u); synth.speak(u);
+    const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.lang = voice?.lang ?? (lang === 'vi' ? 'vi-VN' : 'en-US'); u.rate = 0.9; keep.push(u); synth.speak(u);
   }
 }
 function tell(text: string) { const t = tr(text); $('say').textContent = t; speak(t); }

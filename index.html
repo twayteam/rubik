@@ -17,10 +17,10 @@
 </header>
 <section id="map"><p id="map-say"></p><ol id="road"></ol></section>
 <main>
-  <section id="stage" aria-label="Khối Rubik 3D"><svg id="tail" aria-hidden="true"></svg><div id="talk"><p id="say" aria-live="polite">Đang mở khối…</p><button id="voice" hidden aria-label="Nghe lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div id="viewbar"><button id="res" hidden aria-pressed="false">Xem kết quả</button><button id="flip" hidden aria-pressed="false">Nhìn từ dưới</button></div><p id="nogl" hidden>Máy này chưa bật được hình 3D. Hãy thử trình duyệt Chrome hoặc Safari bản mới.</p></section>
+  <section id="stage" aria-label="Khối Rubik 3D"><svg id="tail" aria-hidden="true"></svg><div id="talk"><p id="say" aria-live="polite">Đang mở khối…</p><button id="voice" hidden aria-label="Nghe lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div id="viewbar"><button id="res" hidden aria-pressed="false" aria-label="Xem kết quả" title="Xem kết quả"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg></button><button id="more" hidden aria-label="Tiếp" title="Tiếp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="flip" hidden aria-pressed="false" aria-label="Nhìn từ dưới" title="Nhìn từ dưới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p id="nogl" hidden>Máy này chưa bật được hình 3D. Hãy thử trình duyệt Chrome hoặc Safari bản mới.</p></section>
   <section id="panel">
     <div id="foldrow"><div id="where"></div></div>
-    <button id="goal" hidden aria-label="Xem rõ đích đến"><img alt="" width="64" height="64"><p></p></button>
+    <div id="goal" hidden><p></p></div>
     <div id="extra"></div>
     <div id="pad"></div>
     <div id="acts"></div>
@@ -28,7 +28,6 @@
     <label id="signs"><input type="checkbox" id="signs-on"> Hiện hình trên mỗi màu</label>
   </section>
 </main>
-<dialog id="peek" aria-label="Đích đến"><img alt=""><p></p><button type="button">Đóng</button></dialog>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

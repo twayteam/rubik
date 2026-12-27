@@ -5,20 +5,23 @@
 <title>Tự giải Rubik</title>
 <meta name="claude:search" content="Trang học giải Rubik 3x3 bằng tiếng Việt cho trẻ em. Lộ trình 8 chặng có hình khối 3D, mỗi chặng gồm xem mẫu, làm theo mũi tên, tự làm và làm trên khối thật, cùng chế độ tự giải cả khối có gợi ý từng bước. Nền giấy ô ly, chữ mực tím.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <header>
-  <h1>Tự giải Rubik</h1>
+  <img id="logo" src="/favicon.svg" alt="" width="44" height="44"><h1>Tự giải Rubik</h1>
   <nav aria-label="Chế độ"><button id="tab-map" aria-pressed="true">Lộ trình</button><button id="tab-free" aria-pressed="false">Chơi tự do</button></nav>
+  <button id="mute" hidden aria-pressed="false" aria-label="Tắt tiếng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><g class="on"><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><path class="off" d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="lang" aria-label="English">EN</button>
 </header>
 <section id="map"><p id="map-say"></p><ol id="road"></ol></section>
 <main>
   <section id="stage" aria-label="Khối Rubik 3D"><p id="nogl" hidden>Máy này chưa bật được hình 3D. Hãy thử trình duyệt Chrome hoặc Safari bản mới.</p></section>
   <section id="panel">
-    <button id="where"></button>
+    <div id="where"></div>
     <ol id="steps"></ol>
+    <div id="goal" hidden><img alt="" width="64" height="64"><p></p></div>
     <div id="talk"><p id="say" aria-live="polite">Đang mở khối…</p><button id="voice" hidden aria-label="Nghe lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     <div id="extra"></div>
     <div id="pad"></div>

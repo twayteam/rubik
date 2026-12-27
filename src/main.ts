@@ -20,10 +20,14 @@ const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ all: save
 // ---- giọng đọc: chỉ hiện nút khi máy có giọng tiếng Việt ----
 let voice: SpeechSynthesisVoice | undefined;
 const synth = 'speechSynthesis' in window ? speechSynthesis : undefined;
-const findVoice = () => { voice = synth?.getVoices().find((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang)); $('voice').hidden = !voice; };
+let muted = (() => { try { return localStorage.getItem('goc-mute') === '1'; } catch { return false; } })();
+const findVoice = () => { voice = synth?.getVoices().find((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang)); paintMute(); };
+function paintMute() { $('mute').hidden = !voice; $('voice').hidden = !voice || muted; $('mute').setAttribute('aria-pressed', String(muted)); $('mute').setAttribute('aria-label', tr(muted ? 'Bật tiếng' : 'Tắt tiếng')); }
+$('mute').onclick = () => { muted = !muted; try { localStorage.setItem('goc-mute', muted ? '1' : '0'); } catch { /* không lưu được */ } if (muted) synth?.cancel(); else speak($('say').textContent ?? ''); paintMute(); };
 findVoice(); synth?.addEventListener?.('voiceschanged', findVoice);
 const keep: SpeechSynthesisUtterance[] = []; // giữ tham chiếu để trình duyệt không bỏ giữa chừng
 function speak(text: string) {
+  if (muted) return;
   if (!voice || !synth || !navigator.userActivation?.hasBeenActive) return; synth.cancel(); keep.length = 0;
   // đọc từng câu một: giọng máy hay dừng khi câu quá dài
   for (const part of text.match(/[^.!?…:]+[.!?…:]*/g) ?? [text]) {
@@ -96,6 +100,7 @@ function drawMap() {
 function clear() { if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
 function open(stage: number, i: number) {
   mode = 'lesson'; cur = stage; step = i; document.body.className = ''; clear(); drawSteps(); tabs(); $('steps').hidden = $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
+  const g = $('goal'), gi = g.querySelector('img')!; g.hidden = !pics[cur]; if (pics[cur]) { gi.src = pics[cur]; g.querySelector('p')!.textContent = 'Đích đến: ' + (cur === 0 ? 'biết tâm, cạnh, góc và xoay được 4 mặt.' : LESSONS[cur].goal); }
   const at = cur * 4 + i, goAt = (n: number) => open(Math.floor(n / 4), n % 4);
   view.below(false); const fl = $('flip'); fl.hidden = !STAGES[cur].below; fl.setAttribute('aria-pressed', 'false'); fl.textContent = 'Nhìn từ dưới';
   fl.onclick = () => { const on = fl.getAttribute('aria-pressed') !== 'true'; fl.setAttribute('aria-pressed', String(on)); fl.textContent = on ? 'Nhìn thường' : 'Nhìn từ dưới'; view.below(on); };

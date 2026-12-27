@@ -218,6 +218,12 @@ export class CubeView {
   }
   /** Nơi mũi tên đang chỉ, tính bằng điểm ảnh trong khung khối. Null khi không có mũi tên. */
   onAnchor: (p: { x: number; y: number } | null) => void = () => {};
+  /** Hàng ảnh (từ mép trên khung khối) của đỉnh khối, để bong bóng đậu ngay trên đó. */
+  cubeTop(): number {
+    const h = this.box.clientHeight; this.cam.updateMatrixWorld();
+    const up = new T.Vector3().setFromMatrixColumn(this.cam.matrixWorld, 1).multiplyScalar(2.45);
+    return h / 2 + this.toScreen(up).y;
+  }
   private anchored = '';
   private aimAt: V | null = null;
   /** Trỏ bong bóng vào một điểm trên khối (toạ độ khối, mặt ngoài ở ±1.5). Null để bỏ. */
@@ -296,8 +302,8 @@ export class CubeView {
   }
   private buildFloor() { // bóng đổ mềm dưới khối, để khối tách khỏi trang giấy
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, k = g.createRadialGradient(64, 64, 6, 64, 64, 62);
-    k.addColorStop(0, 'rgba(44,20,112,.95)'); k.addColorStop(0.55, 'rgba(44,20,112,.5)'); k.addColorStop(1, 'rgba(44,20,112,0)'); g.fillStyle = k; g.fillRect(0, 0, 128, 128);
-    this.floor = new T.Mesh(new T.PlaneGeometry(6, 6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0.55, depthWrite: false }));
+    k.addColorStop(0, 'rgba(44,20,112,.95)'); k.addColorStop(0.6, 'rgba(44,20,112,.6)'); k.addColorStop(0.85, 'rgba(44,20,112,.18)'); k.addColorStop(1, 'rgba(44,20,112,0)'); g.fillStyle = k; g.fillRect(0, 0, 128, 128);
+    this.floor = new T.Mesh(new T.PlaneGeometry(5, 5), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0.62, depthWrite: false }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -1.95; this.under.add(this.floor);
   }
   private buildNest() {

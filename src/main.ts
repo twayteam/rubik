@@ -41,7 +41,7 @@ function speak(text: string) {
     const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.lang = voice?.lang ?? (lang === 'vi' ? 'vi-VN' : 'en-US'); u.rate = 0.9; keep.push(u); synth.speak(u);
   }
 }
-function tell(text: string) { const t = tr(text); $('say').textContent = t; speak(t); }
+function tell(text: string) { const t = tr(text); $('say').textContent = t; speak(t); if (view) { placeTalk(); requestAnimationFrame(placeTalk); } }
 $('voice').onclick = () => speak($('say').textContent ?? '');
 
 // ---- hình nhỏ ----
@@ -63,6 +63,7 @@ let pin: { x: number; y: number } | null = null;
 const SVGNS = 'http://www.w3.org/2000/svg';
 function placeTalk() {
   const t = $('talk'), st = $('stage'), w = st.clientWidth, bw = t.offsetWidth, bh = t.offsetHeight, tail = $('tail');
+  const ct = view?.cubeTop() ?? 0; t.style.top = Math.max(6, Math.round(ct - bh - 16)) + 'px';
   const x0 = Math.min(Math.max(pin ? pin.x - bw / 2 : (w - bw) / 2, 8), Math.max(8, w - bw - 8));
   t.style.left = x0 + 'px'; t.toggleAttribute('data-pin', !!pin);
   if (!pin || !t.offsetHeight) return tail.replaceChildren();
@@ -73,7 +74,7 @@ function placeTalk() {
     mk('circle', { cx: pin.x, cy: pin.y, r: 9, class: 'dot' }), mk('circle', { cx: pin.x, cy: pin.y, r: 3.5, class: 'core' }),
   );
 }
-const fitTalk = () => { const t = $('talk'); view?.setTop(t.hidden || !t.offsetHeight ? 0 : t.offsetHeight + 14); placeTalk(); };
+const fitTalk = () => placeTalk();
 new ResizeObserver(fitTalk).observe($('talk')); new ResizeObserver(placeTalk).observe($('stage'));
 let cur = 0; // chặng đang học, tính từ 0
 /** Chỉ tô màu phần đã xong và phần đang xếp; các ô khác để xám. */
@@ -231,7 +232,7 @@ const box = $<HTMLInputElement>('signs-on'); box.checked = saved.signs;
 function paintSigns() { const b = $('signbtn'); b.setAttribute('aria-pressed', String(saved.signs)); box.checked = saved.signs; }
 box.onchange = () => { saved.signs = box.checked; save(); view.showSigns(box.checked); paintSigns(); };
 $('signbtn').onclick = () => { box.checked = !box.checked; box.onchange!(new Event('change')); };
-const LOOK: Look = { action: '#7a35f0', edge: '#ffffff', ink: '#2c1470', quiet: '#aab0cd', body: '#23263d' };
+const LOOK: Look = { action: '#7a35f0', edge: '#ffffff', ink: '#2c1470', quiet: '#9ca3c8', body: '#23263d' };
 const L = $('lang');
 const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); };
 L.onclick = () => {

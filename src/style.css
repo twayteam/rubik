@@ -429,3 +429,16 @@ html body #viewbar button.ic,html body #viewbar #signbtn{width:44px;height:44px}
 html body.lesson header #logo,html body.free header #logo,html body.lesson header h1,html body.free header h1{display:none}
 html body.lesson header,html body.free header{justify-content:space-between;padding-top:6px;padding-bottom:2px}
 html body.lesson header nav,html body.free header nav{margin-left:0;margin-right:auto}
+/* nền khối rõ hơn: bỏ lớp mờ trắng phủ lên giấy ô ly */
+html body #stage{background:none}
+/* trong chặng và chơi tự do chỉ còn một nút quay lại */
+html body.lesson #tab-free,html body.free #tab-free{display:none}
+html body.lesson header nav,html body.free header nav{background:none;border:0;box-shadow:none;padding:0}
+html body.lesson #tab-map,html body.free #tab-map{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:0;background:#fff;border:var(--card-b);box-shadow:var(--lift);position:relative}
+html body.lesson #tab-map::before,html body.free #tab-map::before{content:"";position:absolute;inset:0;margin:auto;width:12px;height:12px;border:solid var(--ink);border-width:0 0 3.5px 3.5px;transform:translateX(2px) rotate(45deg)}
+@media(max-width:699px){html body.lesson #tab-map,html body.free #tab-map{width:40px;height:40px}}
+/* bong bóng gọn, đậu sát đỉnh khối */
+html #stage #talk{padding:5px 6px 5px 14px;border-radius:16px;box-shadow:0 3px 0 var(--ink)}
+html #stage #say{font-size:clamp(15px,2vw,24px)}
+html #stage #voice{width:30px;height:30px}html #stage #voice svg{width:16px;height:16px}
+#tail .wire{stroke-width:2.5}

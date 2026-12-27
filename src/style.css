@@ -375,3 +375,15 @@ html body #steps{display:none}
  html body #foldrow{min-height:0}
 }
 @media(max-width:699px){html body #panel{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+/* nút xoay đã có ngay trên khối (vuốt theo mũi tên), nên bỏ nút to và nút thu gọn */
+body.lesson #pad,body.lesson #fold{display:none!important}
+#goal svg{display:none}
+@media(max-width:699px){html body main{grid-template-rows:clamp(300px,min(72svh,calc(100svh - 255px)),700px) minmax(0,1fr)}html body.free main{grid-template-rows:clamp(280px,50svh,600px) minmax(0,1fr)}}
+/* dưới khối chỉ còn tên chặng, đích đến và Trước/Sau; riêng phần giới thiệu chặng 1 còn nút Tiếp */
+body.lesson:not(.intro) #acts,body.lesson #extra{display:none!important}
+body.lesson #nav #next.go{background:var(--go);color:#fff}
+@media(max-width:699px){
+ html body main{grid-template-rows:clamp(300px,min(78svh,calc(100svh - 205px)),760px) minmax(0,1fr)}
+ html body.intro main{grid-template-rows:clamp(300px,min(72svh,calc(100svh - 255px)),700px) minmax(0,1fr)}
+ html body.free main{grid-template-rows:clamp(280px,50svh,600px) minmax(0,1fr)}
+}

@@ -97,7 +97,7 @@ function beads(done: number, groups: number[]) {
   for (const g of groups) { h += '<li>'; for (let j = 0; j < g; j++, i++) h += `<i class="${i < done ? 'done' : i === done ? 'now' : ''}"></i>`; h += '</li>'; }
   $('extra').innerHTML = `<ul class="beads${total > 20 ? ' long' : ''}" role="img" aria-label="Xong ${done} trên ${total} bước">${h}</ul>`;
 }
-function win(i: number) { saved.stars[cur][i] = true; save(); view.celebrate(); }
+function win(i: number) { saved.stars[cur][i] = true; save(); view.celebrate(); if (mode === 'lesson') $('next').classList.add('go'); }
 
 let step = 0;
 let mode: 'map' | 'lesson' | 'free' = 'map';
@@ -120,16 +120,16 @@ function peek(src: string, text: string) {
   d.showModal();
 }
 $('peek').onclick = () => $<HTMLDialogElement>('peek').close();
-function clear() { view?.aim(null); $('res').hidden = true; if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
+function clear() { document.body.classList.remove('intro'); view?.aim(null); $('res').hidden = true; if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
 function open(stage: number, i: number) {
-  mode = 'lesson'; cur = stage; step = i; document.body.className = ''; clear(); tabs(); $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
+  mode = 'lesson'; cur = stage; step = i; document.body.className = 'lesson'; clear(); tabs(); $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
   const g = $('goal'), gi = g.querySelector('img')!; g.hidden = !pics[cur]; if (pics[cur]) { gi.src = pics[cur]; g.querySelector('p')!.textContent = 'Đích đến: ' + (cur === 0 ? 'biết tâm, cạnh, góc và xoay được 4 mặt.' : LESSONS[cur].goal); }
   g.onclick = () => peek(pics[cur], g.querySelector('p')!.textContent ?? '');
   const at = cur, goAt = (n: number) => open(n, 0);
   view.below(false); const fl = $('flip'); fl.hidden = !STAGES[cur].below; fl.setAttribute('aria-pressed', 'false'); fl.textContent = 'Nhìn từ dưới';
   fl.onclick = () => { const on = fl.getAttribute('aria-pressed') !== 'true'; fl.setAttribute('aria-pressed', String(on)); fl.textContent = on ? 'Nhìn thường' : 'Nhìn từ dưới'; view.below(on); };
-  $('nav').hidden = false; ($('prev') as HTMLButtonElement).disabled = at === 0; ($('next') as HTMLButtonElement).disabled = at === 7;
-  $('prev').onclick = () => goAt(at - 1); $('next').onclick = () => goAt(at + 1);
+  $('nav').hidden = false; ($('prev') as HTMLButtonElement).disabled = at === 0; $('next').classList.remove('go'); $('next').textContent = at === 7 ? 'Tự giải cả khối ›' : 'Sau ›';
+  $('prev').onclick = () => goAt(at - 1); $('next').onclick = () => (at === 7 ? void free(true) : goAt(at + 1));
   (cur === 0 ? [meet, turns][i] : follow)(); view.arrive();
 }
 /** Nút đi tiếp khi xong bước cuối của một chặng. */
@@ -141,8 +141,9 @@ const kind = (c: Cubie) => c.home.filter((n) => n).length; // 1 tâm, 2 cạnh, 
 const TURNS = parse("R R' U U' L L' F F'");
 const only = (n: number): Focus => ({ quiet: (c) => kind(c) !== n });
 function meet(i = 0) {
+  document.body.classList.remove('intro');
   const T = ['6 ô ở giữa là tâm. Tâm không bao giờ đổi chỗ.', 'Mảnh có 2 màu là cạnh. Có 12 cạnh.', 'Mảnh có 3 màu là góc. Có 8 góc.'];
-  clear(); view.load([], only(i + 1)); view.aim([[0, 0, 1.5], [1.5, 0, 1.5], [1.5, 1.5, 1.5]][i] as [number, number, number]); tell(T[i]);
+  clear(); document.body.classList.add('intro'); view.load([], only(i + 1)); view.aim([[0, 0, 1.5], [1.5, 0, 1.5], [1.5, 1.5, 1.5]][i] as [number, number, number]); tell(T[i]);
   if (i < 2) return acts([{ t: 'Tiếp', go: true, f: () => meet(i + 1) }]);
   win(0); acts([{ t: 'Xem lại', f: () => meet() }, { t: 'Đến lượt bạn', go: true, f: () => open(0, 1) }]);
 }
@@ -223,11 +224,8 @@ $('tab-map').onclick = $('where').onclick = drawMap; $('tab-free').onclick = () 
 const box = $<HTMLInputElement>('signs-on'); box.checked = saved.signs;
 box.onchange = () => { saved.signs = box.checked; save(); view.showSigns(box.checked); };
 const LOOK: Look = { action: '#7a35f0', edge: '#ffffff', ink: '#2c1470', quiet: '#aab0cd', body: '#23263d' };
-const foldBtn = $('fold');
-const paintFold = () => { const f = document.body.hasAttribute('data-folded'); foldBtn.setAttribute('aria-expanded', String(!f)); foldBtn.setAttribute('aria-label', tr(f ? 'Mở rộng' : 'Thu gọn')); };
-foldBtn.onclick = () => { document.body.toggleAttribute('data-folded'); paintFold(); window.dispatchEvent(new Event('resize')); };
 const L = $('lang');
-const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); paintFold(); };
+const paintLang = () => { L.textContent = lang === 'vi' ? 'EN' : 'VI'; L.setAttribute('aria-label', lang === 'vi' ? 'English' : 'Tiếng Việt'); document.title = tr('Tự giải Rubik'); findVoice(); };
 L.onclick = () => {
   setLang(lang === 'vi' ? 'en' : 'vi'); synth?.cancel(); paintLang();
   if (mode === 'lesson') open(cur, step); else if (mode === 'free') void free(false); else drawMap();

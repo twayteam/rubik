@@ -207,7 +207,7 @@ async function free(shuffle = false) {
     const want = guide.next(), was = stage(), end = guide.did(m); view.point(null); pad([]);
     if (mixed && view.cube.solved()) { mixed = leading = false; bar(); view.celebrate(); return tell('Bạn giải xong cả khối rồi!'); }
     if (mixed) bar();
-    if (mixed && stage() > was) { leading = false; view.celebrate(); return tell(`Xong chặng ${was}! Tiếp theo: ${STAGES[stage() - 1].name}.`); }
+    if (mixed && stage() > was) { leading = false; view.celebrate(); return tell(stage() === 8 ? `Xong chặng ${was}! Chặng cuối: xoay các góc cho vàng lên trên.` : `Xong chặng ${was}! Tiếp theo: ${STAGES[stage() - 1].name}.`); }
     if (leading && want && same(want, m) && !end) return hint();
     if (leading) tell(end ? 'Tốt lắm! Bấm Gợi ý khi cần bước tiếp theo.' : 'Bấm Gợi ý khi cần giúp nhé.');
     leading = false;

@@ -8,6 +8,7 @@ const PAT: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Chặng (\d+) trong 8: (.+)$/, (m) => `Stage ${m[1]} of 8: ${tr(m[2])}`],
   [/^Còn (\d+) chặng nữa là xong cả khối!$/, (m) => `${m[1]} more stage${m[1] === '1' ? '' : 's'} and the cube is solved!`],
   [/^Xong chặng (\d+)! Tiếp theo: (.+)\.$/, (m) => `Stage ${m[1]} done! Next: ${tr(m[2])}.`],
+  [/^Xong chặng (\d+)! Chặng cuối: xoay các góc cho vàng lên trên\.$/, (m) => `Stage ${m[1]} done! Last stage: turn the corners until yellow faces up.`],
   [/^Làm 4 bước này (\d+) lần\.$/, (m) => `Do these 4 moves ${m[1]} times.`],
   [/^Đó là (tâm|cạnh|góc)\.$/, (m) => `That is a ${tr(m[1])}.`],
   [/^(\d+)\. (.+)$/, (m) => `${m[1]}. ${tr(m[2])}`],

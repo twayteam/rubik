@@ -268,7 +268,7 @@ button#goal{width:100%;text-align:left;min-height:0;box-shadow:none;border:2px d
 @media(min-width:700px){#viewbar button{min-height:52px;font-size:19px;padding:4px 24px}#viewbar{bottom:18px}}
 /* khối Rubik có cỡ cố định, không đổi theo nội dung bảng: bảng tự cuộn bên trong */
 @media(max-width:699px),(orientation:portrait){
- html main{grid-template-rows:clamp(250px,41svh,560px) minmax(0,1fr)}
+ html main{grid-template-rows:clamp(280px,45svh,760px) minmax(0,1fr)}
  html #panel{max-height:none;overflow-y:auto;margin-bottom:10px}
  html #nav{position:sticky;bottom:-10px;background:#fff;padding-top:6px;margin-bottom:-4px}
 }
@@ -326,3 +326,14 @@ body[data-folded] #foldrow{justify-content:space-between}
  body[data-folded] #fold svg{transform:rotate(90deg)}
  #fold svg{transform:rotate(-90deg)}
 }
+/* lời dặn nổi trên khối, đổi theo từng bước */
+html #stage #talk{position:absolute;z-index:3;left:12px;right:12px;top:10px;margin:0 auto;max-width:640px;display:flex;align-items:center;gap:8px;min-height:0;flex:none;padding:8px 8px 8px 16px;background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
+html #stage #talk::after{content:"";position:absolute;left:50%;bottom:-11px;width:16px;height:16px;margin-left:-8px;background:#fff;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+html #stage #say{flex:1;font-size:clamp(17px,2.1vw,26px);line-height:1.25;text-align:left}
+html #stage #voice{flex:none;width:38px;height:38px;min-height:0;padding:0}
+html #stage #voice svg{width:20px;height:20px}
+@media(max-width:699px){html #stage #talk{left:8px;right:8px;top:8px;padding:6px 6px 6px 12px;border-radius:16px}html #stage #say{font-size:16px}html #stage #voice{width:34px;height:34px}}
+body[data-folded] #panel>:not(#foldrow):not(#acts){display:none!important}
+@media(min-width:700px) and (orientation:landscape){body[data-folded] #panel>#acts{display:none!important}}
+html #steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html #steps li{min-width:0}html #steps button{width:100%}

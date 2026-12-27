@@ -184,10 +184,16 @@ export class CubeView {
       requestAnimationFrame(step);
     });
   }
+  private top = 0;
+  /** Chừa `px` điểm ảnh phía trên (chỗ cho lời dặn nổi trên khối): khối nhỏ lại một chút và nằm ở phần dưới. */
+  setTop(px: number) { if (Math.abs(px - this.top) < 1) return; this.top = px; this.size(); }
   private size() {
     const w = this.box.clientWidth, h = this.box.clientHeight; if (!w || !h) return;
+    const top = Math.min(this.top, h * 0.45), h2 = h - top;
     this.gl.setSize(w, h); this.cam.aspect = w / h;
-    this.cam.userData.dist = 13.6 * Math.max(1, 0.98 / this.cam.aspect); this.cam.updateProjectionMatrix(); this.draw();
+    this.cam.userData.dist = 13.6 * Math.max(h / h2, 0.98 / (w / h));
+    if (top) this.cam.setViewOffset(w, h, 0, -top / 2, w, h); else this.cam.clearViewOffset();
+    this.cam.updateProjectionMatrix(); this.draw();
   }
   private frame(now: number, dt: number) {
     if (this.springing) {

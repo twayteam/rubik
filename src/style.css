@@ -135,3 +135,5 @@ html #road .here button{background:#fff;box-shadow:inset 0 0 0 3px var(--go)}
 }
 .cases:has(:nth-child(5)) img{width:64px;height:64px}
 @media(min-width:700px) and (orientation:portrait){.cases:has(:nth-child(3)){grid-template-columns:repeat(3,1fr)}.cases:has(:nth-child(4)){grid-template-columns:repeat(4,1fr)}.cases:has(:nth-child(5)){grid-template-columns:repeat(5,1fr)}.cases:has(:nth-child(3)) button{flex-direction:column;text-align:center;font-size:16px}}
+/* Bảng bên phải dùng chung nền giấy ô ly với khối, chỉ còn đường kẻ mực ngăn cách */
+html #panel{background:transparent}

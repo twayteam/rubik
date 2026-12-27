@@ -97,16 +97,23 @@ const doneStage = (i: number) => saved.stars[i].every(Boolean);
 const enter = (i: number) => open(i, Math.max(0, saved.stars[i].indexOf(false)));
 function drawMap() {
   mode = 'map'; clear(); tabs(); document.body.className = 'on-map';
-  if (!pics.length) pics = STAGES.map((s) => { view.load(s.setup ?? [], { quiet: (c, d) => !s.show(c.home, d) }); return view.snap(260, s.below ? 'below' : 'side'); });
+  if (!pics.length) pics = STAGES.map((s) => { view.load(s.setup ?? [], { quiet: (c, d) => !s.show(c.home, d) }); return view.snap(420, s.below ? 'below' : 'side'); });
   const n = STAGES.filter((_, i) => doneStage(i)).length, here = STAGES.findIndex((_, i) => !doneStage(i));
   $('map-say').textContent = n === 8 ? 'Bạn đã học xong cả 8 chặng!' : n ? `Còn ${8 - n} chặng nữa là xong cả khối!` : 'Qua 8 chặng là xong cả khối!';
   $('road').innerHTML = STAGES.map((s, i) => { const d = doneStage(i), on = i === here; return `<li style="--i:${i}" class="${d ? 'done' : on ? 'here' : ''}"><button id="stage-${i + 1}"><img src="${pics[i]}" alt="" width="130" height="130"><b>${i + 1}. ${s.name}${d ? '<svg class="tick" viewBox="0 0 20 20" role="img" aria-label="Đã xong"><path d="M3 11l5 5L17 5"/></svg>' : ''}</b>${on ? `<em>${saved.stars[i].some(Boolean) ? 'Học tiếp' : 'Học'}</em>` : ''}</button></li>`; }).join('');
   STAGES.forEach((_, i) => ($(`stage-${i + 1}`).onclick = () => enter(i)));
 }
-function clear() { if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
+/** Phóng to ảnh đích đến để bé xem rõ khối xong trông thế nào, không làm đổi khối đang học. */
+function peek(src: string, text: string) {
+  const d = $<HTMLDialogElement>('peek'); d.querySelector('img')!.src = src; d.querySelector('p')!.textContent = tr(text); localize(d);
+  d.showModal();
+}
+$('peek').onclick = () => $<HTMLDialogElement>('peek').close();
+function clear() { $('res').hidden = true; if (mode !== 'lesson') { $('nav').hidden = true; $('flip').hidden = true; view.below(false); } run++; calmDown(); synth?.cancel(); pad([]); acts([]); $('extra').replaceChildren(); view.allow = () => true; view.onMove = () => {}; view.onTap = () => {}; view.canDrag = false; view.springBack = true; }
 function open(stage: number, i: number) {
   mode = 'lesson'; cur = stage; step = i; document.body.className = ''; clear(); drawSteps(); tabs(); $('steps').hidden = $('where').hidden = false; $('signs').hidden = true; $('where').textContent = `Chặng ${cur + 1} trong 8: ${STAGES[cur].name}`;
   const g = $('goal'), gi = g.querySelector('img')!; g.hidden = !pics[cur]; if (pics[cur]) { gi.src = pics[cur]; g.querySelector('p')!.textContent = 'Đích đến: ' + (cur === 0 ? 'biết tâm, cạnh, góc và xoay được 4 mặt.' : LESSONS[cur].goal); }
+  g.onclick = () => peek(pics[cur], g.querySelector('p')!.textContent ?? '');
   const at = cur * 4 + i, goAt = (n: number) => open(Math.floor(n / 4), n % 4);
   view.below(false); const fl = $('flip'); fl.hidden = !STAGES[cur].below; fl.setAttribute('aria-pressed', 'false'); fl.textContent = 'Nhìn từ dưới';
   fl.onclick = () => { const on = fl.getAttribute('aria-pressed') !== 'true'; fl.setAttribute('aria-pressed', String(on)); fl.textContent = on ? 'Nhìn thường' : 'Nhìn từ dưới'; view.below(on); };
@@ -163,15 +170,18 @@ function facts() {
 // ---- 1. Xem ----
 const lesson = () => LESSONS[cur];
 const demo = () => (cur === 1 ? bloom : lesson().follow[0]);
-function watch(end = false) {
-  const c = demo(), L = lesson(); clear();
-  // thế đã xong: chặng 7 dừng ở góc về chỗ nhưng còn xoay sai, các chặng khác là thế ở cuối bài mẫu
-  if (end) view.load(cur === 6 ? STAGES[6].setup! : [...c.setup, ...c.moves], focus()); else put(c);
-  tell(end ? `Kết quả: ${L.goal}` : L.watch);
-  $('extra').innerHTML = end ? '' : `<p class="note"><b>Kết quả:</b> ${L.goal}</p>`;
-  acts([{ t: 'Xem mẫu', go: true, f: play }, { t: end ? 'Về thế ban đầu' : 'Xem kết quả', f: () => watch(!end) }]);
+function watch() {
+  clear(); put(demo()); tell(lesson().watch); acts([{ t: 'Xem mẫu', go: true, f: play }]);
+  const r = $('res'); r.hidden = false; resOff();
+  r.onclick = () => {
+    const on = r.getAttribute('aria-pressed') !== 'true', c = demo();
+    r.setAttribute('aria-pressed', String(on)); r.textContent = on ? 'Về thế ban đầu' : 'Xem kết quả'; synth?.cancel();
+    // thế đã xong: chặng 7 dừng ở góc về chỗ nhưng còn xoay sai, các chặng khác là thế ở cuối bài mẫu
+    if (on) { view.load(cur === 6 ? STAGES[6].setup! : [...c.setup, ...c.moves], focus()); tell(`Kết quả: ${lesson().goal}`); } else { put(c); tell(lesson().watch); }
+  };
 }
-async function play() {
+function resOff() { const r = $('res'); r.setAttribute('aria-pressed', 'false'); r.textContent = 'Xem kết quả'; }
+async function play() { resOff();
   const c = demo(), all = c.moves; clear(); const me = run; put(c); beads(0, c.groups);
   await wait(500);
   for (let i = 0; i < all.length; i++) {

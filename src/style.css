@@ -405,3 +405,11 @@ html body #panel>*{justify-self:stretch;width:auto;max-width:none}
 html body #panel{grid-template-columns:minmax(0,1fr);justify-content:stretch}
 @media(min-width:700px){html body #goal p{font-size:clamp(15px,1.5vw,19px)}html body #where{font-size:clamp(18px,1.7vw,24px)}html body #nav button{min-height:52px;font-size:19px}html body #viewbar button{width:52px;height:52px}}
 @media(min-width:700px) and (orientation:portrait){html body #panel{padding:10px 28px 28px;gap:12px}}
+/* Trước / Sau luôn đóng đinh ở đáy, tên chặng và đích đến luôn cùng chỗ */
+@media(max-width:699px),(orientation:portrait){
+ html body #panel{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+ html body #nav{margin-top:auto;flex:none}
+ html body #goal{min-height:2.7em;flex:none}
+ html body #goal p{min-height:2.6em}
+ html body #foldrow{flex:none}
+}
